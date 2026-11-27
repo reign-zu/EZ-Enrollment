@@ -4,7 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>Subject Management</title>
+=======
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>EZ Enroll | Subject Management</title>
+>>>>>>> main
 </head>
 <body>
     <h1>Subject Management</h1>

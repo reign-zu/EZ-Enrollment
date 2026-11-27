@@ -10,11 +10,14 @@ return new class extends Migration
     {
         Schema::create('subjects', function (Blueprint $table) {
             $table->id();
+<<<<<<< HEAD
 
             $table->string('subject_code')->unique();
             $table->string('subject_name');
             $table->text('description')->nullable();
 
+=======
+>>>>>>> main
             $table->timestamps();
         });
     }
@@ -23,4 +26,8 @@ return new class extends Migration
     {
         Schema::dropIfExists('subjects');
     }
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> main

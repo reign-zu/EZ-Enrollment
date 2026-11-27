@@ -2,7 +2,12 @@
 <!DOCTYPE html>
 <html>
 <head>
+<<<<<<< HEAD
     <title>Subject Details</title>
+=======
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>EZ Enroll | Subject Details</title>
+>>>>>>> main
 </head>
 <body>
 

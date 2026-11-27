@@ -17,6 +17,11 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+<<<<<<< HEAD
+=======
+            $table->string('course')->nullable();
+            $table->boolean('is_active')->default(true);
+>>>>>>> main
             $table->rememberToken();
             $table->timestamps();
         });

@@ -4,7 +4,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+<<<<<<< HEAD
         <title>{{ config('app.name', 'Laravel') }}</title>
+=======
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+        <title>EZ Enroll</title>
+>>>>>>> main
 
         @fonts
 
@@ -20,6 +25,7 @@
     <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
         <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 not-has-[nav]:hidden">
             @if (Route::has('login'))
+<<<<<<< HEAD
                 <nav class="flex items-center justify-end gap-4">
                     @auth
                         <a
@@ -29,6 +35,30 @@
                             Dashboard
                         </a>
                     @else
+=======
+                @auth
+                    <nav class="flex flex-wrap items-center justify-between gap-4">
+                        <a href="{{ route('dashboard') }}">EZ Enroll</a>
+                        <div class="flex flex-wrap items-center justify-end gap-4">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit">Log out</button>
+                            </form>
+                            <a href="{{ route('profile.edit') }}">Profile</a>
+                            <a href="{{ route('subjects.index') }}">Subjects</a>
+                            @if (auth()->user()->role === 'student')
+                                <a href="{{ route('drop-logs.index') }}">Log</a>
+                            @elseif (auth()->user()->role === 'teacher')
+                                <a href="{{ route('teacher.enrollments.pending') }}">Pending requests</a>
+                                <a href="{{ route('reports.index') }}">Reports</a>
+                                <a href="{{ route('drop-logs.index') }}">Log</a>
+                            @endif
+                        </div>
+                    </nav>
+                @else
+                    <h1>EZ Enroll</h1>
+                    <nav class="flex flex-wrap items-center justify-start gap-4">
+>>>>>>> main
                         <a
                             href="{{ route('login') }}"
                             class="inline-block px-5 py-1.5 dark:text-[#EDEDEC] text-[#1b1b18] border border-transparent hover:border-[#19140035] dark:hover:border-[#3E3E3A] rounded-sm text-sm leading-normal"
@@ -43,6 +73,7 @@
                                 Register
                             </a>
                         @endif
+<<<<<<< HEAD
                     @endauth
                 </nav>
             @endif
@@ -218,6 +249,79 @@
 
 
             
+=======
+                    </nav>
+                @endauth
+            @endif
+        </header>
+        @if (auth()->check() && auth()->user()->role === 'student' && isset($enrolledSubjects))
+            <main>
+                <h1>Student Dashboard</h1>
+                <h2>Enrolled Subjects</h2>
+
+                @forelse ($enrolledSubjects as $enrollment)
+                    <p>{{ $enrollment->subject->subject_code }} — {{ $enrollment->subject->subject_name }}</p>
+                @empty
+                    <p>You are not enrolled in any subjects yet.</p>
+                @endforelse
+
+                <p><a href="{{ route('subjects.index') }}">Browse or drop subjects</a></p>
+            </main>
+        @elseif (auth()->check() && auth()->user()->role === 'teacher' && isset($managedEnrollments))
+            <main>
+                <h1>Teacher Dashboard</h1>
+                <h2>Students Enrolled in Your Subjects</h2>
+
+                @if (session('success'))
+                    <p>{{ session('success') }}</p>
+                @endif
+                @if (session('error'))
+                    <p>{{ session('error') }}</p>
+                @endif
+                @if ($errors->any())
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+
+                <table border="1" cellpadding="10">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Student</th>
+                            <th>Enrolled At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($managedEnrollments as $enrollment)
+                            <tr>
+                                <td>{{ $enrollment->subject->subject_code }} — {{ $enrollment->subject->subject_name }}</td>
+                                <td>{{ $enrollment->student->name }}</td>
+                                <td>{{ $enrollment->enrolled_at?->toDayDateTimeString() ?? 'Not recorded' }}</td>
+                                <td>
+                                    <form action="{{ route('teacher.enrollments.drop', $enrollment) }}" method="POST" onsubmit="return confirm('Drop this student from the subject?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <label for="reason-{{ $enrollment->id }}">Reason</label>
+                                        <input id="reason-{{ $enrollment->id }}" name="reason" type="text" maxlength="1000" required>
+                                        <button type="submit">Drop Student</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4">No students are enrolled in your subjects.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </main>
+        @endif
+        <div class="flex items-center justify-center w-full transition-opacity opacity-100 duration-750 lg:grow starting:opacity-0">
+>>>>>>> main
         </div>
 
         @if (Route::has('login'))

@@ -20,6 +20,7 @@ return new class extends Migration
                 ->constrained('subjects')
                 ->cascadeOnDelete();
 
+<<<<<<< HEAD
             $table->foreignId('academic_term_id')
                 ->constrained('academic_terms')
                 ->cascadeOnDelete();
@@ -35,6 +36,19 @@ return new class extends Migration
                 'subject_id',
                 'academic_term_id'
             ]);
+=======
+            $table->foreignId('decided_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
+
+            $table->string('status')->default('pending');
+            $table->timestamp('requested_at')->useCurrent();
+            $table->timestamp('decided_at')->nullable();
+            $table->timestamp('enrolled_at')->nullable();
+            $table->timestamps();
+            $table->index(['student_id', 'subject_id', 'status']);
+>>>>>>> main
         });
     }
 
