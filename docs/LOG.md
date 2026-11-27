@@ -1,0 +1,27 @@
+# Development Log
+
+- 2026-11-25 — Built Phase 1 data foundation and sample seed data. Issue: existing migrations duplicated subject/term fields and referenced tables before creation; fix: moved those definitions to the appropriate migration stage and added a compatibility migration for the current partial local schema. Laravel Boost guidelines were enabled; no dependency was added.
+- 2026-11-25 — Added login, student registration, and logout with plain Blade forms; connected the existing welcome-page Login/Register links and rejected inactive accounts during login. Added authentication feature tests. No UI styling was introduced.
+- 2026-11-27 — Adapted the auth flow to the Laravel Breeze patterns in the supplied archive, including throttled login attempts and an authenticated dashboard; registration now validates and stores a selected student or teacher role. Added auth/role feature coverage without adding styling.
+- 2026-11-27 — Fixed the registration SQL error by applying the pending enrollment schema migration to the configured MySQL development database; verified `users.course` and `users.is_active` exist.
+- 2026-11-27 — Made registration course input required for students and prohibited for teachers, added dashboard logout, enforced teacher-owned subject CRUD, and implemented student enrollment requests, teacher decisions, student drops/cancellation, rule checks, and transactional drop/audit logging. Added role/workflow tests and updated class/OOP documentation.
+- 2026-11-27 — Moved the dashboard logout button beside the dashboard link and enabled navigation wrapping so it remains visible at narrow widths; verified its POST form and logout behavior in feature tests.
+- 2026-11-27 — Filtered student subject browsing and detail access to active subjects assigned to a teacher, and applied the same ownership rule to enrollment requests so unassigned records cannot be selected; added feature coverage.
+- 2026-11-27 — Removed academic-term management and enrollment coupling so students can submit requests without an active term; added a forward migration to drop term storage. The configured database had one unused term and no enrollment records.
+- 2026-11-27 — Updated student subject actions to show pending approval for pending requests and a Drop Subject link to My Enrollments for enrolled subjects; added feature coverage.
+- 2026-11-27 — Added plain Dashboard return links to the subject list and enrollment pages, plus a Subjects link on the teacher pending page; feature tests verify the return paths.
+- 2026-11-27 — Added enrolled subjects to the student dashboard and split `/subjects` into Enrolled Subjects and Request Enrollment sections, with separate pagination and status-aware actions; added feature coverage.
+- 2026-11-27 — Added the teacher dashboard's enrolled-student roster and own-subject drop action, plus a shared drop log showing the student and actor names for student- and teacher-initiated drops.
+- 2026-11-27 — Removed the My Enrollments dashboard link, renamed the visible Drop Log label to Log, and renamed the live enrollment page heading to Enrollment Status so student drop/cancel actions remain available.
+- 2026-11-27 — Removed the Dashboard nav button for both roles and added EZ Enroll as the top-left brand link, targeting the dashboard for signed-in users and the home page for guests.
+- 2026-11-27 — Changed the guest homepage to show EZ Enroll as a heading above horizontally arranged Log in and Register links; the authenticated dashboard header remains unchanged.
+- 2026-11-27 — Added student course details to approval and drop entries in Log, and added a self-service profile page for name, email, and student course updates without exposing role or activation fields.
+- 2026-11-27 — Branded all page titles with EZ Enroll, added a custom EZ favicon, and removed the Laravel default favicon asset.
+- 2026-11-27 — Added optional password changes to the student and teacher profile page; updates require the correct current password and a matching new-password confirmation.
+- 2026-11-27 — Removed the student enrollment-list page; students can now drop enrolled subjects or cancel pending requests directly from Subjects, with confirmation and no drop-reason field.
+- 2026-11-27 — Added an Offered By column to the student subject lists so students can identify the teacher for enrolled and available subjects.
+- 2026-11-27 — Added self-service account deactivation for students and teachers. It requires the current password, logs the event, preserves enrollment history, and signs the user out.
+- 2026-11-27 — Created a fully editable draw.io ERD from the current migrations and copied it to the Desktop for project use.
+- 2026-11-27 — Added teacher-approved enrollment events to the shared Log using existing audit records; students see their own approvals, and teachers see approval activity with student, subject, approver, and time.
+- 2026-11-27 — Implemented the separate teacher-only Reports page: current enrollment versus capacity by owned subject, and an inclusive date-filtered drops report with student, course, subject, actor, and reason. Added a browser print view and focused access, ownership, and date-filter tests.
+- 2026-11-27 — Replaced the Laravel starter README with EZ Enroll setup, usage, test, dependency, and scope notes; added a consolidated implementation summary with rubric-by-rubric status for the technology, OOP, and module requirements.

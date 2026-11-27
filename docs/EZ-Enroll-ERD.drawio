@@ -1,0 +1,92 @@
+<mxfile host="app.diagrams.net" modified="2026-11-27T04:30:00.000Z" agent="EZ-Enroll" version="24.7.17" type="device">
+  <diagram id="ez-enroll-erd" name="EZ-Enroll ERD">
+    <mxGraphModel dx="1800" dy="1150" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1150" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="EZ-Enroll | Entity Relationship Diagram (current business schema)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=22;fontStyle=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1100" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="Cardinality: 1 = exactly one; 0..1 = optional one; 0..* = zero or many. PK = primary key; FK = foreign key; UK = unique key." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="30" y="58" width="1240" height="25" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="users" value="&lt;b&gt;USERS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;name : varchar&lt;br&gt;email : varchar (UK)&lt;br&gt;email_verified_at : timestamp NULL&lt;br&gt;password : varchar&lt;br&gt;role : varchar (student | teacher)&lt;br&gt;course : varchar NULL&lt;br&gt;is_active : boolean&lt;br&gt;remember_token : varchar NULL&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="100" width="350" height="340" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="subjects" value="&lt;b&gt;SUBJECTS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;subject_code : varchar (UK)&lt;br&gt;subject_name : varchar&lt;br&gt;description : text NULL&lt;br&gt;units : unsigned tinyint&lt;br&gt;capacity : unsigned smallint&lt;br&gt;schedule_day : varchar NULL&lt;br&gt;start_time : time NULL&lt;br&gt;end_time : time NULL&lt;br&gt;FK teacher_id : bigint NULL&lt;br&gt;is_active : boolean&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="470" y="100" width="360" height="370" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="prerequisites" value="&lt;b&gt;SUBJECT_PREREQUISITES&lt;/b&gt;&lt;hr&gt;PK, FK subject_id : bigint&lt;br&gt;PK, FK prerequisite_id : bigint&lt;br&gt;Composite PK (subject_id, prerequisite_id)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="950" y="100" width="360" height="150" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="enrollments" value="&lt;b&gt;ENROLLMENTS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;FK student_id : bigint&lt;br&gt;FK subject_id : bigint&lt;br&gt;status : varchar (pending | enrolled | rejected | dropped)&lt;br&gt;requested_at : timestamp&lt;br&gt;decided_at : timestamp NULL&lt;br&gt;FK decided_by : bigint NULL&lt;br&gt;enrolled_at : timestamp NULL&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="470" y="560" width="360" height="320" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="drop_logs" value="&lt;b&gt;DROP_LOGS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;FK enrollment_id : bigint (UK)&lt;br&gt;FK student_id : bigint&lt;br&gt;FK subject_id : bigint&lt;br&gt;FK dropped_by : bigint NULL&lt;br&gt;dropped_by_role : varchar&lt;br&gt;reason : text NULL&lt;br&gt;dropped_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="950" y="390" width="360" height="270" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="audit_logs" value="&lt;b&gt;AUDIT_LOGS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;FK user_id : bigint NULL&lt;br&gt;action : varchar&lt;br&gt;entity_type : varchar NULL&lt;br&gt;entity_id : unsigned bigint NULL (polymorphic; no FK)&lt;br&gt;details : json NULL&lt;br&gt;description : text NULL&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="570" width="360" height="280" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="drop_requests" value="&lt;b&gt;DROP_REQUESTS (legacy)&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;FK enrollment_id : bigint&lt;br&gt;FK student_id : bigint&lt;br&gt;FK reviewed_by : bigint NULL&lt;br&gt;reason : text&lt;br&gt;status : varchar&lt;br&gt;teacher_remarks : text NULL&lt;br&gt;reviewed_at : timestamp NULL&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="950" y="760" width="360" height="280" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="notes" value="&lt;b&gt;Schema notes&lt;/b&gt;&lt;hr&gt;• Subject approval is stored on ENROLLMENTS; DROP_REQUESTS is retained as legacy data.&lt;br&gt;• DROP_LOGS.enrollment_id is unique, so an enrollment has at most one completed-drop log.&lt;br&gt;• DROP_LOGS student and subject references restrict deletion to preserve history; dropped_by is nullable.&lt;br&gt;• AUDIT_LOGS.entity_id is polymorphic and intentionally has no database FK.&lt;br&gt;• Laravel infrastructure tables (sessions, password_reset_tokens, cache, jobs) are omitted.&lt;br&gt;• Academic-term tracking has been removed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="100" width="390" height="330" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_teacher" value="Teacher: each subject has 0..1; each user teaches 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="subjects">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_prereq_subject" value="subject_id: subject 1 to 0..* join rows" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=0;entryY=0.3;" edge="1" parent="1" source="subjects" target="prerequisites">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_prereq_required" value="prerequisite_id: subject 1 to 0..* join rows" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;entryX=0;entryY=0.75;" edge="1" parent="1" source="subjects" target="prerequisites">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_student_enrollment" value="student_id: user 1 to 0..* enrollments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.85;entryX=0;entryY=0.25;" edge="1" parent="1" source="users" target="enrollments">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_decider_enrollment" value="decided_by: each enrollment 0..1 decider; user 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#9673a6;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.95;entryX=0;entryY=0.4;" edge="1" parent="1" source="users" target="enrollments">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_subject_enrollment" value="subject 1 to 0..* enrollments" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="subjects" target="enrollments">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_enrollment_drop_log" value="enrollment 1 to 0..1 drop log (unique FK)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#b85450;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=0;entryY=0.65;" edge="1" parent="1" source="enrollments" target="drop_logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_student_drop_log" value="student_id: user 1 to 0..* drop logs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;entryX=0;entryY=0.2;" edge="1" parent="1" source="users" target="drop_logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_actor_drop_log" value="dropped_by: each drop log 0..1 actor; user 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#9673a6;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.75;entryX=0;entryY=0.8;" edge="1" parent="1" source="users" target="drop_logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_subject_drop_log" value="subject 1 to 0..* drop logs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.9;entryX=0;entryY=0.9;" edge="1" parent="1" source="subjects" target="drop_logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_audit_actor" value="user_id: each audit row 0..1 actor; user 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#9673a6;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="users" target="audit_logs">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_enrollment_drop_request" value="enrollment 1 to 0..* legacy drop requests" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.9;entryX=0;entryY=0.2;" edge="1" parent="1" source="enrollments" target="drop_requests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_student_drop_request" value="student_id: user 1 to 0..* legacy requests" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.95;entryX=0;entryY=0.55;" edge="1" parent="1" source="users" target="drop_requests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_reviewer_drop_request" value="reviewed_by: each request 0..1 reviewer; user 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#9673a6;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.95;entryX=0;entryY=0.9;" edge="1" parent="1" source="users" target="drop_requests">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
