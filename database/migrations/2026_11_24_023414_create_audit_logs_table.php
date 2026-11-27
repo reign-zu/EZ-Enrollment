@@ -18,13 +18,9 @@ return new class extends Migration
                 ->nullOnDelete();
 
             $table->string('action');
-<<<<<<< HEAD
-
-=======
             $table->string('entity_type')->nullable();
             $table->unsignedBigInteger('entity_id')->nullable();
             $table->json('details')->nullable();
->>>>>>> main
             $table->text('description')->nullable();
 
             $table->timestamps();

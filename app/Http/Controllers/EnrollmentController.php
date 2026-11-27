@@ -2,13 +2,6 @@
 
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
-use Illuminate\Http\Request;
-
-class EnrollmentController
-{
-    //
-=======
 use App\Domain\Enrollment\EnrollmentException;
 use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
@@ -123,5 +116,4 @@ class EnrollmentController extends Controller
 
         return $user;
     }
->>>>>>> main
 }

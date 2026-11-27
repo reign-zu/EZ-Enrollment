@@ -3,11 +3,8 @@
 .env
 .env.backup
 .env.production
-<<<<<<< HEAD
-=======
 .env.*
 !.env.example
->>>>>>> main
 .phpactor.json
 .phpunit.result.cache
 /.codex
@@ -23,10 +20,6 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
-<<<<<<< HEAD
-/storage/*.key
-/storage/pail
-=======
 /coverage
 /storage/*.key
 /storage/pail
@@ -42,14 +35,11 @@
 !/storage/framework/views/.gitignore
 /storage/logs/*
 !/storage/logs/.gitignore
->>>>>>> main
 /vendor
 _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-<<<<<<< HEAD
-=======
 
 # Local database files and exported database dumps
 *.sqlite
@@ -61,4 +51,3 @@ Thumbs.db
 *.bak
 /database/backups/
 /database/dumps/
->>>>>>> main

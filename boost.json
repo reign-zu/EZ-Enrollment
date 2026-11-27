@@ -2,10 +2,7 @@
     "agents": [
         "claude_code"
     ],
-<<<<<<< HEAD
-=======
     "guidelines": true,
->>>>>>> main
     "mcp": true,
     "nightwatch": false,
     "sail": false

@@ -12,13 +12,7 @@ return new class extends Migration
         Schema::create('drop_requests', function (Blueprint $table) {
             $table->id();
 
-<<<<<<< HEAD
-            $table->foreignId('enrollment_id')
-                ->constrained('enrollments')
-                ->cascadeOnDelete();
-=======
             $table->unsignedBigInteger('enrollment_id');
->>>>>>> main
 
             $table->foreignId('student_id')
                 ->constrained('users')

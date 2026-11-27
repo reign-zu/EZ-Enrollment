@@ -2,14 +2,9 @@
 
 namespace App\Models;
 
-<<<<<<< HEAD
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-=======
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
->>>>>>> main
 
 class AuditLog extends Model
 {
@@ -18,15 +13,6 @@ class AuditLog extends Model
     protected $fillable = [
         'user_id',
         'action',
-<<<<<<< HEAD
-        'description',
-    ];
-
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
-=======
         'entity_type',
         'entity_id',
         'details',
@@ -49,5 +35,4 @@ class AuditLog extends Model
     {
         return $this->belongsTo(Enrollment::class, 'entity_id');
     }
->>>>>>> main
 }

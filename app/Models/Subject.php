@@ -2,29 +2,16 @@
 
 namespace App\Models;
 
-<<<<<<< HEAD
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-=======
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
->>>>>>> main
 
 class Subject extends Model
 {
     use HasFactory;
 
-<<<<<<< HEAD
-    protected $fillable = ['subject_code', 'subject_name', 'description'];
-
-    public function enrollments()
-    {
-        return $this->hasMany(Enrollment::class);
-    }
-=======
     protected $fillable = [
         'subject_code',
         'subject_name',
@@ -76,5 +63,4 @@ class Subject extends Model
             'subject_id',
         );
     }
->>>>>>> main
 }

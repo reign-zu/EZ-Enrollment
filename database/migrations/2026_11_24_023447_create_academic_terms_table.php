@@ -10,18 +10,6 @@ return new class extends Migration
     {
         Schema::create('academic_terms', function (Blueprint $table) {
             $table->id();
-<<<<<<< HEAD
-
-            $table->string('academic_year');
-            $table->string('semester');
-
-            $table->date('start_date');
-            $table->date('end_date');
-
-            $table->boolean('is_active')->default(false);
-
-=======
->>>>>>> main
             $table->timestamps();
         });
     }
@@ -30,8 +18,4 @@ return new class extends Migration
     {
         Schema::dropIfExists('academic_terms');
     }
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> main

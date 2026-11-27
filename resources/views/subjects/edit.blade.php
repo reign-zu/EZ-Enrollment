@@ -2,12 +2,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-<<<<<<< HEAD
-    <title>Edit Subject</title>
-=======
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>EZ Enroll | Edit Subject</title>
->>>>>>> main
 </head>
 <body>
 

@@ -2,13 +2,6 @@
 
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
-use Illuminate\Http\Request;
-
-class ReportController
-{
-    //
-=======
 use App\Models\User;
 use App\Services\ReportService;
 use Illuminate\Http\Request;
@@ -35,5 +28,4 @@ class ReportController
 
         return view('reports.index', compact('drops', 'filters', 'subjects'));
     }
->>>>>>> main
 }
