@@ -1,0 +1,20 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Subject Details</title>
+</head>
+<body>
+
+    <h1>Subject Details</h1>
+
+    <p><strong>Subject Code:</strong> {{ $subject->subject_code }}</p>
+
+    <p><strong>Subject Name:</strong> {{ $subject->subject_name }}</p>
+
+    <p><strong>Description:</strong> {{ $subject->description }}</p>
+
+    <a href="{{ route('subjects.index') }}">Back to Subjects</a>
+
+</body>
+</html>
