@@ -9,9 +9,9 @@ EZ Enroll is a database-driven Laravel web application that replaces an in-perso
 
 | Member | Role |
 |---|---|
-| ESCOTO, Michael Ray Angelo Atibula | _to be filled in by the group_ |
-| SABADO, Rainier Lloyd Javier | _to be filled in by the group_ |
-| SANCHEZ, Princes Dea Flores | _to be filled in by the group_ |
+| ESCOTO, Michael Ray Angelo| __ |
+| SABADO, Rainier Lloyd | _BACKEND_ |
+| SANCHEZ, Princes Dea | _FRONTEND_ |
 
 Per-member work is recorded in [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
 
