@@ -11,7 +11,7 @@
 <body>
     <main>
         <h1>Edit Academic Term</h1>
-        <p><a href="{{ route('academic-terms.index') }}">Back to Academic Terms</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('academic-terms.index') }}">Back to Academic Terms</a></p>
         @if ($errors->any())
             <div role="alert">
                 <strong>Please correct the following:</strong>

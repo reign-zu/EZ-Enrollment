@@ -30,17 +30,17 @@
                     </td>
                     <td>{{ $subject->description }}</td>
                     <td>
-                        <a href="{{ route('subjects.show', $subject) }}">View</a>
+                        <a class="btn btn-secondary btn-sm" href="{{ route('subjects.show', $subject) }}">View</a>
                         @if ($group === 'teacher')
-                            | <a href="{{ route('subjects.edit', $subject) }}">Edit</a>
-                            | <form action="{{ route('subjects.destroy', $subject) }}" method="POST" style="display: inline;">
+                            <a class="btn btn-secondary btn-sm" href="{{ route('subjects.edit', $subject) }}">Edit</a>
+                            <form action="{{ route('subjects.destroy', $subject) }}" method="POST" style="display: inline;">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" onclick="return confirm('Are you sure you want to delete this subject?')">Delete</button>
                             </form>
                         @elseif ($group === 'enrolled')
                             @php($enrollment = $subject->enrollments->first())
-                            | <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to drop this subject?')">
+                            <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to drop this subject?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit">Drop Subject</button>
@@ -48,16 +48,16 @@
                         @else
                             @php($enrollment = $subject->enrollments->first())
                             @if ($enrollment?->status === \App\Enums\EnrollmentStatus::Pending)
-                                | <span>Pending teacher approval</span>
-                                | <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this request?')">
+                                <span>Pending teacher approval</span>
+                                <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel this request?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit">Cancel Request</button>
                                 </form>
                             @elseif (! $subject->academicTerm?->isEnrollmentOpen())
-                                | <strong>{{ $subject->academicTerm?->enrollmentAvailabilityMessage() ?? 'Not available yet' }}</strong>
+                                <strong>{{ $subject->academicTerm?->enrollmentAvailabilityMessage() ?? 'Not available yet' }}</strong>
                             @else
-                                | <form action="{{ route('enrollments.store', $subject) }}" method="POST" style="display: inline;">
+                                <form action="{{ route('enrollments.store', $subject) }}" method="POST" style="display: inline;">
                                     @csrf
                                     <button type="submit">Request Enrollment</button>
                                 </form>

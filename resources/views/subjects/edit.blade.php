@@ -10,8 +10,8 @@
 <body>
 
     <h1>Edit Subject</h1>
-    <a href="{{ route('subjects.index') }}">Back to Subjects</a>
-    <p><a href="{{ route('academic-terms.index') }}">Manage Academic Terms</a></p>
+    <a class="btn btn-secondary btn-back" href="{{ route('subjects.index') }}">Back to Subjects</a>
+    <p><a class="btn btn-secondary" href="{{ route('academic-terms.index') }}">Manage Academic Terms</a></p>
 
     <form action="{{ route('subjects.update', $subject->id) }}" method="POST">
         @csrf

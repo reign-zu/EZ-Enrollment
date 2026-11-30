@@ -19,8 +19,8 @@
             <p>{{ session('error') }}</p>
         @endif
 
-        <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
-        <p><a href="{{ route('subjects.index') }}">Back to Subjects</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('subjects.index') }}">Back to Subjects</a></p>
 
         @forelse ($enrollments as $enrollment)
             <section>

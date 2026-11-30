@@ -11,9 +11,9 @@
 <body>
     <main>
         <h1>Academic Terms</h1>
-        <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
-        <p><a href="{{ route('subjects.index') }}">Back to Subjects</a></p>
-        <p><a href="{{ route('academic-terms.create') }}">Add Academic Term</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('subjects.index') }}">Back to Subjects</a></p>
+        <p><a class="btn btn-primary btn-add" href="{{ route('academic-terms.create') }}">Add Academic Term</a></p>
 
         @if (session('success'))
             <p role="status">{{ session('success') }}</p>
@@ -51,7 +51,7 @@
                             </td>
                             <td>{{ $term->subjects_count }}</td>
                             <td>
-                                <a href="{{ route('academic-terms.edit', $term) }}">Edit</a>
+                                <a class="btn btn-secondary btn-sm" href="{{ route('academic-terms.edit', $term) }}">Edit</a>
                                 <form action="{{ route('academic-terms.destroy', $term) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this academic term?')">
                                     @csrf
                                     @method('DELETE')

@@ -17,7 +17,7 @@
         </p>
     @endif
 
-    <a href="{{ route('subjects.create') }}">Add New Subject</a>
+    <a class="btn btn-primary btn-add" href="{{ route('subjects.create') }}">Add New Subject</a>
 
     @if ($subjects->count() > 0)
         <table border="1" cellpadding="10">
@@ -36,9 +36,8 @@
                         <td>{{ $subject->subject_name }}</td>
                         <td>{{ $subject->description }}</td>
                         <td>
-                            <a href="{{ route('subjects.show', $subject) }}">View</a>
-                            |
-                            <a href="{{ route('subjects.edit', $subject) }}">Edit</a>
+                            <a class="btn btn-secondary btn-sm" href="{{ route('subjects.show', $subject) }}">View</a>
+                            <a class="btn btn-secondary btn-sm" href="{{ route('subjects.edit', $subject) }}">Edit</a>
                         </td>
                     </tr>
                 @endforeach

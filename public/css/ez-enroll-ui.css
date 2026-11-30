@@ -1,68 +1,107 @@
+/*
+ * EZ Enroll UI stylesheet
+ * Visual styling only. No markup, routes or logic depend on this file.
+ * Palette: white background, neutral grey surfaces, green buttons and accents.
+ * See docs/UI_REDESIGN.md for the design notes.
+ */
+
 :root {
     color-scheme: light;
-    --enroll-green-50: #f0fdf4;
-    --enroll-green-100: #dcfce7;
-    --enroll-green-200: #bbf7d0;
-    --enroll-green-500: #22c55e;
-    --enroll-green-600: #16a34a;
-    --enroll-green-700: #15803d;
-    --enroll-green-900: #14532d;
-    --enroll-ink: #17321f;
-    --enroll-muted: #5b7a66;
-    --enroll-line: #d7eadc;
-    --enroll-card: #ffffff;
-    --enroll-background: #f4faf6;
+
+    --ez-bg: #ffffff;
+    --ez-surface: #ffffff;
+    --ez-surface-alt: #f8f9fa;
+    --ez-line: #e3e6ee;
+    --ez-line-strong: #cdd2e0;
+    --ez-ink: #1c2033;
+    --ez-ink-soft: #3b4160;
+    --ez-muted: #6b7290;
+
+    --ez-accent: #15803d;
+    --ez-accent-hover: #166534;
+    --ez-accent-soft: #f1f3f5;
+    --ez-accent-ring: rgb(21 128 61 / 35%);
+
+    --ez-danger: #dc2626;
+    --ez-danger-hover: #b91c1c;
+    --ez-danger-soft: #fef2f2;
+    --ez-danger-line: #fecaca;
+    --ez-danger-ink: #991b1b;
+
+    --ez-success-soft: #ecfdf3;
+    --ez-success-line: #a7f0c4;
+    --ez-success-ink: #14532d;
+
+    --ez-shadow: 0 1px 2px rgb(28 32 51 / 4%), 0 4px 14px rgb(28 32 51 / 4%);
+    --ez-radius: 14px;
+    --ez-radius-sm: 9px;
+    --ez-width: 76rem;
 }
 
-* {
+*,
+*::before,
+*::after {
     box-sizing: border-box;
 }
 
 html {
     min-height: 100%;
-    background:
-        radial-gradient(circle at 12% 0%, var(--enroll-green-200) 0, transparent 38%),
-        radial-gradient(circle at 95% 100%, var(--enroll-green-100) 0, transparent 42%),
-        var(--enroll-background);
-    background-attachment: fixed;
+    background: var(--ez-bg);
 }
 
 body {
     min-height: 100vh;
     margin: 0;
-    padding: 2rem clamp(1rem, 4vw, 3rem);
-    color: var(--enroll-ink);
-    font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem;
+    color: var(--ez-ink);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
-    background:
-        radial-gradient(circle at 12% 0%, var(--enroll-green-200) 0, transparent 38%),
-        radial-gradient(circle at 95% 100%, var(--enroll-green-100) 0, transparent 42%),
-        var(--enroll-background) !important;
+    /* !important keeps this winning over the Tailwind utility classes on the welcome page. */
+    background: var(--ez-bg) !important;
+}
+
+/* ---------- Layout ---------- */
+
+/* Pages whose content sits directly in <body> get the same centred column as <main>. */
+body > :not(header):not(main):not(script):not(style) {
+    width: 100%;
+    max-width: var(--ez-width);
+    margin-left: auto;
+    margin-right: auto;
 }
 
 body > main {
     width: 100%;
-    max-width: 76rem;
+    max-width: var(--ez-width);
     margin: 0 auto;
-    padding: clamp(1.25rem, 4vw, 2.5rem);
-    background: var(--enroll-card);
-    border: 1px solid var(--enroll-line);
-    border-top: 5px solid var(--enroll-green-600);
-    border-radius: 16px;
-    box-shadow: 0 12px 36px rgb(22 101 52 / 12%);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius);
+    box-shadow: var(--ez-shadow);
 }
+
+/* Log in / Register: keep the form card a comfortable reading width. */
+body > main:has(form[action*="login"]),
+body > main:has(form[action*="register"]) {
+    max-width: 32rem;
+    margin-top: clamp(1rem, 6vh, 4rem);
+}
+
+/* ---------- Top navigation ---------- */
 
 body > header {
     width: 100%;
-    max-width: 76rem;
+    max-width: var(--ez-width);
     margin: 0 auto 1.25rem;
-    padding: 1.25rem clamp(1rem, 3vw, 2rem);
-    color: var(--enroll-ink);
-    background: var(--enroll-card);
-    border: 1px solid var(--enroll-line);
-    border-top: 5px solid var(--enroll-green-600);
-    border-radius: 16px;
-    box-shadow: 0 12px 36px rgb(22 101 52 / 12%);
+    padding: 0.85rem clamp(1rem, 3vw, 1.5rem);
+    color: var(--ez-ink);
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius);
+    box-shadow: var(--ez-shadow);
 }
 
 body > header nav {
@@ -77,54 +116,138 @@ body > header nav > div {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.4rem;
 }
 
-body > header nav a {
+body > header nav a,
+body > header nav button {
     display: inline-flex;
     align-items: center;
-    min-height: 2.4rem;
-    padding: 0.45rem 0.85rem;
-    background: var(--enroll-green-50);
-    border: 1px solid var(--enroll-green-200);
+    min-height: 2.25rem;
+    padding: 0.35rem 0.8rem;
+    color: var(--ez-ink-soft);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 550;
     text-decoration: none;
 }
 
-body > h1 {
-    width: 100%;
-    max-width: 76rem;
-    margin: 0 auto 1.25rem;
-    padding-bottom: 0.75rem;
-    color: var(--enroll-green-900);
-    border-bottom: 3px solid var(--enroll-green-500);
-    font-size: clamp(1.5rem, 4vw, 2rem);
-    letter-spacing: -0.02em;
+body > header nav a:hover,
+body > header nav button:hover {
+    color: var(--ez-accent);
+    background: var(--ez-accent-soft);
+    border-color: transparent;
 }
+
+/* First link is the brand. */
+body > header nav > a:first-child {
+    padding-left: 0;
+    color: var(--ez-ink);
+    font-size: 1.05rem;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+}
+
+body > header nav > a:first-child:hover {
+    background: transparent;
+    color: var(--ez-accent);
+}
+
+body > header > h1 {
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    font-weight: 750;
+}
+/* Log out always sits last (right-most), whatever order the markup has it in. */
+body > header nav > div > form {
+    order: 99;
+    margin: 0 0 0 0.5rem;
+}
+
+body > header nav button {
+    margin-top: 0;
+    color: var(--ez-danger);
+    background: var(--ez-surface);
+    border-color: var(--ez-danger-line);
+    cursor: pointer;
+}
+
+body > header nav button:hover {
+    color: #ffffff;
+    background: var(--ez-danger);
+    border-color: var(--ez-danger);
+}
+
+/* ---------- Typography ---------- */
 
 h1,
 h2,
 h3 {
-    color: var(--enroll-green-900);
+    color: var(--ez-ink);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(1.55rem, 4vw, 2rem);
+    font-weight: 750;
 }
 
 h2 {
-    margin-top: 1.75rem;
+    margin: 2rem 0 0.75rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 1.05rem;
+}
+
+body > h1 {
+    margin-bottom: 1rem;
 }
 
 p {
-    line-height: 1.6;
+    margin: 0.5rem 0;
 }
 
 a {
-    color: var(--enroll-green-700);
+    color: var(--ez-accent);
     font-weight: 600;
     text-underline-offset: 0.18em;
 }
 
 a:hover {
-    color: var(--enroll-green-900);
+    color: var(--ez-accent-hover);
 }
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--ez-line);
+    margin: 1.5rem 0;
+}
+
+main > section {
+    margin: 1rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--ez-surface-alt);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius-sm);
+}
+
+main > section > h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+}
+
+ul {
+    padding-left: 1.25rem;
+}
+
+/* ---------- Buttons ---------- */
 
 button,
 input,
@@ -135,23 +258,51 @@ textarea {
 
 button {
     min-height: 2.5rem;
-    padding: 0.55rem 1rem;
+    padding: 0.5rem 1rem;
     color: #ffffff;
-    background: var(--enroll-green-600);
-    border: 1px solid var(--enroll-green-600);
-    border-radius: 9px;
+    background: var(--ez-accent);
+    border: 1px solid var(--ez-accent);
+    border-radius: var(--ez-radius-sm);
     font-weight: 650;
     cursor: pointer;
-    transition: background-color 150ms ease, border-color 150ms ease, transform 80ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 80ms ease;
 }
 
 button:hover {
-    background: var(--enroll-green-700);
-    border-color: var(--enroll-green-700);
+    background: var(--ez-accent-hover);
+    border-color: var(--ez-accent-hover);
 }
 
 button:active {
     transform: translateY(1px);
+}
+
+/* Destructive actions: anything submitted with DELETE, plus Reject. */
+form:has(input[name="_method"][value="DELETE"]) button,
+button[value="rejected"] {
+    color: var(--ez-danger);
+    background: var(--ez-surface);
+    border-color: var(--ez-danger-line);
+}
+
+form:has(input[name="_method"][value="DELETE"]) button:hover,
+button[value="rejected"]:hover {
+    color: #ffffff;
+    background: var(--ez-danger);
+    border-color: var(--ez-danger);
+}
+
+/* Print / secondary-looking button. */
+button[type="button"] {
+    color: var(--ez-ink-soft);
+    background: var(--ez-surface);
+    border-color: var(--ez-line-strong);
+}
+
+button[type="button"]:hover {
+    color: var(--ez-accent);
+    background: var(--ez-accent-soft);
+    border-color: var(--ez-accent);
 }
 
 button:focus-visible,
@@ -159,35 +310,58 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 3px solid var(--enroll-green-500);
+    outline: 3px solid var(--ez-accent-ring);
     outline-offset: 2px;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+/* ---------- Forms ---------- */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
 select,
 textarea {
     width: 100%;
     max-width: 100%;
     min-height: 2.6rem;
-    padding: 0.55rem 0.7rem;
-    color: var(--enroll-ink);
-    background: #ffffff;
-    border: 1px solid #bdd7c4;
-    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    color: var(--ez-ink);
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line-strong);
+    border-radius: var(--ez-radius-sm);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+    border-color: var(--ez-accent);
+    box-shadow: 0 0 0 3px var(--ez-accent-ring);
+    outline: none;
+}
+
+::placeholder {
+    color: var(--ez-muted);
+    opacity: 0.8;
 }
 
 textarea {
     min-height: 6rem;
+    resize: vertical;
 }
 
 label {
-    color: var(--enroll-green-900);
+    color: var(--ez-ink-soft);
+    font-size: 0.92rem;
     font-weight: 600;
+}
+
+form label {
+    display: block;
+    margin: 0.9rem 0 0.35rem;
 }
 
 input[type="checkbox"],
 input[type="radio"] {
-    accent-color: var(--enroll-green-600);
+    accent-color: var(--ez-accent);
 }
 
 label[for="remember"] {
@@ -195,48 +369,353 @@ label[for="remember"] {
     margin: 0 0 0 0.35rem;
 }
 
-form label {
-    display: block;
-    margin: 0.85rem 0 0.35rem;
+form > button,
+form > div > button {
+    margin-top: 1rem;
 }
+
+/* Search / filter form on the subjects page. */
+body > form {
+    margin: 0 auto 1.25rem;
+    padding: 1rem 1.25rem 1.25rem;
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius);
+    box-shadow: var(--ez-shadow);
+}
+
+body > form input:not([type="checkbox"]):not([type="radio"]),
+body > form select {
+    max-width: 32rem;
+}
+
+body > form > button {
+    margin-right: 0.75rem;
+}
+
+/* Inline forms inside table rows. */
+td form {
+    display: inline;
+}
+
+td form label {
+    display: inline-block;
+    margin: 0 0.35rem 0 0;
+}
+
+td form input:not([type="checkbox"]):not([type="radio"]) {
+    width: auto;
+    min-width: 12rem;
+    min-height: 2.25rem;
+}
+
+td form button,
+td a + form button {
+    min-height: 2.1rem;
+    margin-top: 0;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* ---------- Link buttons (.btn) ---------- */
+
+.btn,
+a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: var(--ez-radius-sm);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+a.btn-primary {
+    color: #ffffff;
+    background: var(--ez-accent);
+    border-color: var(--ez-accent);
+    box-shadow: 0 1px 2px rgb(21 128 61 / 25%);
+}
+
+a.btn-primary:hover {
+    color: #ffffff;
+    background: var(--ez-accent-hover);
+    border-color: var(--ez-accent-hover);
+}
+
+a.btn-secondary {
+    color: var(--ez-ink-soft);
+    background: var(--ez-surface);
+    border-color: var(--ez-line-strong);
+    box-shadow: 0 1px 2px rgb(28 32 51 / 6%);
+}
+
+a.btn-secondary:hover {
+    color: var(--ez-accent);
+    background: var(--ez-surface);
+    border-color: var(--ez-accent);
+}
+
+a.btn-sm {
+    min-height: 2.1rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.88rem;
+}
+
+a.btn-back::before {
+    content: "\2190";
+    font-weight: 500;
+}
+
+a.btn-add::before {
+    content: "+";
+    font-size: 1.15em;
+    font-weight: 600;
+}
+
+/* Rows of "Back to ..." / "Add ..." buttons sit side by side instead of stacking. */
+main > p:has(> a.btn:only-child),
+body > p:has(> a.btn:only-child) {
+    display: inline-block;
+    margin: 0.25rem 0.5rem 0.75rem 0;
+}
+
+body > a.btn {
+    width: auto;
+    margin: 0 0.5rem 1rem 0;
+}
+
+body > a.btn:first-of-type {
+    margin-left: auto;
+}
+
+/* Table action cells: buttons and forms share a baseline with even spacing. */
+td > a.btn,
+td > form,
+td > span,
+td > strong {
+    margin: 0 0.4rem 0.25rem 0;
+    vertical-align: middle;
+}
+td > form {
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ---------- Home page ---------- */
+
+main.home-hero {
+    max-width: 56rem;
+    margin-top: clamp(2rem, 9vh, 5.5rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    text-align: center;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+.home-hero h1 {
+    margin-bottom: 0.75rem;
+    font-size: clamp(2.4rem, 7vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.home-hero .lead {
+    max-width: 36rem;
+    margin: 0 auto 1.75rem;
+    color: var(--ez-muted);
+    font-size: clamp(1.05rem, 2.4vw, 1.2rem);
+}
+
+main.home-hero nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.home-hero nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.9rem;
+    padding: 0.6rem 1.6rem;
+    border: 1px solid var(--ez-line-strong);
+    border-radius: var(--ez-radius-sm);
+    color: var(--ez-ink-soft);
+    background: var(--ez-surface);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.home-hero nav a:hover {
+    color: var(--ez-accent);
+    border-color: var(--ez-accent);
+}
+
+/* "Log in" is the primary action. */
+.home-hero nav a:first-child {
+    color: #ffffff;
+    background: var(--ez-accent);
+    border-color: var(--ez-accent);
+}
+
+.home-hero nav a:first-child:hover {
+    color: #ffffff;
+    background: var(--ez-accent-hover);
+    border-color: var(--ez-accent-hover);
+}
+
+.home-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.home-features li {
+    padding: 1.25rem 1.25rem 1.35rem;
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line);
+    border-top: 3px solid var(--ez-accent);
+    border-radius: var(--ez-radius-sm);
+    box-shadow: var(--ez-shadow);
+}
+
+.home-features h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+}
+
+.home-features p {
+    margin: 0;
+    color: var(--ez-muted);
+    font-size: 0.95rem;
+}
+
+/* Student dashboard: one line per enrolled subject. */
+.subject-item {
+    margin: 0.5rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line);
+    border-left: 3px solid var(--ez-accent);
+    border-radius: var(--ez-radius-sm);
+    font-weight: 550;
+}
+
+/* ---------- Tables ---------- */
 
 table {
     width: 100%;
     margin: 1rem 0;
-    border-collapse: collapse;
-    background: var(--enroll-card);
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--ez-surface);
+    border: 1px solid var(--ez-line);
+    border-radius: var(--ez-radius-sm);
+    overflow: hidden;
+    font-size: 0.95rem;
 }
 
 th,
 td {
-    padding: 0.75rem;
-    border: 1px solid var(--enroll-line);
+    padding: 0.8rem 0.9rem;
+    border: 0;
+    border-bottom: 1px solid var(--ez-line);
     text-align: left;
     vertical-align: top;
 }
 
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
 th {
-    color: var(--enroll-green-900);
-    background: var(--enroll-green-50);
-    font-size: 0.85rem;
+    color: var(--ez-muted);
+    background: var(--ez-surface-alt);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
 }
 
-tbody tr:nth-child(even) {
-    background: #fbfefc;
+tbody tr {
+    transition: background-color 120ms ease;
 }
 
-[role="alert"] {
-    padding: 0.65rem 0.85rem;
-    color: #8f1d1d;
-    background: #fff1f1;
-    border: 1px solid #fecaca;
-    border-left: 4px solid #dc2626;
-    border-radius: 8px;
+tbody tr:hover {
+    background: var(--ez-accent-soft);
 }
+
+td strong {
+    color: var(--ez-muted);
+    font-weight: 600;
+}
+
+td span {
+    color: var(--ez-muted);
+    font-size: 0.9rem;
+}
+
+/* ---------- Messages ---------- */
+
+[role="alert"],
+[style*="color: red"],
+[style*="color:red"] {
+    margin: 0.75rem 0;
+    padding: 0.7rem 0.9rem;
+    color: var(--ez-danger-ink) !important;
+    background: var(--ez-danger-soft);
+    border: 1px solid var(--ez-danger-line);
+    border-left: 4px solid var(--ez-danger);
+    border-radius: var(--ez-radius-sm);
+}
+
+[style*="color: green"],
+[style*="color:green"] {
+    margin: 0.75rem 0;
+    padding: 0.7rem 0.9rem;
+    color: var(--ez-success-ink) !important;
+    background: var(--ez-success-soft);
+    border: 1px solid var(--ez-success-line);
+    border-left: 4px solid #16a34a;
+    border-radius: var(--ez-radius-sm);
+}
+
+/* Validation error lists (<ul> of $errors) */
+main > ul:has(> li),
+body > ul:has(> li) {
+    margin: 0.75rem 0;
+    padding: 0.7rem 0.9rem 0.7rem 2rem;
+    color: var(--ez-danger-ink);
+    background: var(--ez-danger-soft);
+    border: 1px solid var(--ez-danger-line);
+    border-left: 4px solid var(--ez-danger);
+    border-radius: var(--ez-radius-sm);
+}
+
+/* ---------- Pagination (Laravel default view) ---------- */
 
 nav[role="navigation"] {
     margin-top: 1.25rem;
-    color: var(--enroll-muted);
+    color: var(--ez-muted);
 }
 
 nav[role="navigation"] a,
@@ -245,11 +724,16 @@ nav[role="navigation"] span {
     align-items: center;
     min-height: 2rem;
     margin: 0.1rem;
-    padding: 0.35rem 0.65rem;
-    border: 1px solid var(--enroll-line);
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--ez-line);
     border-radius: 7px;
-    background: var(--enroll-card);
+    background: var(--ez-surface);
     text-decoration: none;
+}
+
+nav[role="navigation"] a:hover {
+    background: var(--ez-accent-soft);
+    border-color: var(--ez-accent);
 }
 
 nav[role="navigation"] svg {
@@ -257,13 +741,15 @@ nav[role="navigation"] svg {
     height: 1rem;
 }
 
+/* ---------- Small screens ---------- */
+
 @media (max-width: 700px) {
     body {
-        padding: 1rem;
+        padding: 0.75rem 0.75rem 2rem;
     }
 
     body > main {
-        padding: 1.25rem;
+        padding: 1.1rem;
     }
 
     table {
@@ -273,49 +759,79 @@ nav[role="navigation"] svg {
     }
 
     form > button {
-        margin-top: 0.75rem;
+        width: 100%;
+    }
+
+    body > header nav > div {
+        gap: 0.25rem;
+    }
+        td form > button {
+        width: auto;
     }
 }
+
+/* ---------- Dark mode ---------- */
 
 @media (prefers-color-scheme: dark) {
     :root {
         color-scheme: dark;
-        --enroll-ink: #e3f3e8;
-        --enroll-muted: #8fb09b;
-        --enroll-line: #294835;
-        --enroll-card: #11231a;
-        --enroll-background: #08130d;
-        --enroll-green-50: #0d1c14;
-        --enroll-green-100: #183222;
-        --enroll-green-200: #1f4630;
-        --enroll-green-900: #bbf7d0;
+
+        --ez-bg: #0f1220;
+        --ez-surface: #171b2e;
+        --ez-surface-alt: #1c2138;
+        --ez-line: #2a3050;
+        --ez-line-strong: #3a4268;
+        --ez-ink: #e8eaf6;
+        --ez-ink-soft: #c3c8e4;
+        --ez-muted: #8f96ba;
+
+        --ez-accent: #22c55e;
+        --ez-accent-hover: #4ade80;
+        --ez-accent-soft: #232834;
+        --ez-accent-ring: rgb(34 197 94 / 40%);
+
+        --ez-danger: #f87171;
+        --ez-danger-soft: #2f1a22;
+        --ez-danger-line: #6b2b34;
+        --ez-danger-ink: #fecaca;
+
+        --ez-success-soft: #14291f;
+        --ez-success-line: #1f5a3a;
+        --ez-success-ink: #bbf7d0;
+
+        --ez-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
     }
 
-    input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
-    select,
-    textarea {
-        color: var(--enroll-ink);
-        background: #0d1c14;
-        border-color: var(--enroll-line);
+    button {
+        color: #0f1220;
     }
 
-    tbody tr:nth-child(even) {
-        background: #0d1c14;
+    a.btn-primary,
+    a.btn-primary:hover,
+    .home-hero nav a:first-child,
+    .home-hero nav a:first-child:hover {
+        color: #0f1220;
     }
 
-    [role="alert"] {
-        color: #fecaca;
-        background: #351719;
-        border-color: #7f3035;
+    form:has(input[name="_method"][value="DELETE"]) button:hover,
+    button[value="rejected"]:hover {
+        color: #0f1220;
     }
 }
+
+/* ---------- Print ---------- */
 
 @media print {
     html,
     body {
         min-height: 0;
         padding: 0;
-        background: #ffffff;
+        background: #ffffff !important;
+        color: #000000;
+    }
+
+    body > header {
+        display: none;
     }
 
     body > main {
@@ -323,5 +839,15 @@ nav[role="navigation"] svg {
         padding: 0;
         border: 0;
         box-shadow: none;
+    }
+
+    main > section {
+        background: transparent;
+        border: 0;
+        padding: 0;
+    }
+
+    table {
+        border-radius: 0;
     }
 }

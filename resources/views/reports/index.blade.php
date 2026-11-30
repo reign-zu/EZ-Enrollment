@@ -34,7 +34,7 @@
         <h1>Reports</h1>
 
         <div class="no-print">
-            <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+            <p><a class="btn btn-secondary btn-back" href="{{ route('dashboard') }}">Back to Dashboard</a></p>
             <button type="button" onclick="window.print()">Print Reports</button>
         </div>
 
@@ -55,7 +55,7 @@
                 @enderror
             </div>
             <button type="submit">Apply Date Filter</button>
-            <a href="{{ route('reports.index') }}">Clear Dates</a>
+            <a class="btn btn-secondary" href="{{ route('reports.index') }}">Clear Dates</a>
         </form>
 
         <section>

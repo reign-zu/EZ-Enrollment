@@ -59,7 +59,7 @@
         </form>
 
         <p>Already have an account? <a href="{{ route('login') }}">Log in</a></p>
-        <p><a href="{{ route('home') }}">Back to home</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('home') }}">Back to home</a></p>
     </main>
     <script>
         const roleField = document.getElementById('role');

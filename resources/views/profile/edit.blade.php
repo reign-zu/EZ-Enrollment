@@ -11,7 +11,7 @@
     <main>
         <h1>Edit Profile</h1>
         <p>Role: {{ ucfirst($user->role) }}</p>
-        <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('dashboard') }}">Back to Dashboard</a></p>
 
         @if (session('success'))
             <p>{{ session('success') }}</p>
