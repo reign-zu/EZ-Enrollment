@@ -1,8 +1,8 @@
-# EZ-Enroll Entity Relationship Diagram
+# EZ Enroll — Entity Relationship Diagram
 
-This diagram reflects the current migrations. `drop_requests` is retained as a legacy table; enrollment approval uses the status and decision columns on `enrollments`, while completed drops are stored in `drop_logs`.
+This ERD reflects the current migrations in `database/migrations/`. The editable draw.io version is [EZ-Enroll-ERD.drawio](./EZ-Enroll-ERD.drawio).
 
-An editable draw.io version with complete fields and relationship notes is available in [EZ-Enroll-ERD.drawio](./EZ-Enroll-ERD.drawio).
+Business tables: `users`, `academic_terms`, `subjects`, `subject_prerequisites`, `enrollments`, `drop_logs`, `audit_logs`. The legacy `drop_requests` table is retained but unused. Laravel framework tables (`sessions`, `cache`, `jobs`, `password_reset_tokens`, `migrations`) are omitted.
 
 ```mermaid
 erDiagram
@@ -97,6 +97,28 @@ erDiagram
     USERS o|--o{ DROP_REQUESTS : reviews
 ```
 
-The prerequisite join table uses `(subject_id, prerequisite_id)` as a composite primary key. One enrollment can have at most one completed-drop log; deleting its related enrollment is restricted so the history is retained. `drop_logs.dropped_by` identifies the actor (student or teacher), while `dropped_by_role` records that actor's role.
+## Entities, keys, and cardinalities
 
-Each subject offering has an optional academic-term foreign key for compatibility with legacy rows; newly created subject offerings require a term. A term can be assigned to many subjects. Its active state and inclusive start/end dates determine whether enrollment is open.
+| Relationship | Cardinality | Foreign key | Meaning |
+|---|---|---|---|
+| `users` teaches `subjects` | 1 teacher : 0..N subjects | `subjects.teacher_id` (nullable, → `users.id`) | A teacher owns many offerings. |
+| `academic_terms` offers `subjects` | 1 term : 0..N subjects | `subjects.academic_term_id` | Each offering belongs to one term (nullable only for legacy rows; required for new ones). |
+| `subjects` ↔ `subjects` prerequisites | M : N | `subject_prerequisites.subject_id`, `.prerequisite_id` (composite PK) | A subject can require many subjects and be required by many. |
+| `users` (student) requests `enrollments` | 1 : 0..N | `enrollments.student_id` | A student's requests. |
+| `users` (teacher) decides `enrollments` | 0..1 : 0..N | `enrollments.decided_by` (nullable) | Set when approved or rejected. |
+| `subjects` receives `enrollments` | 1 : 0..N | `enrollments.subject_id` | Requests for a subject. |
+| `enrollments` records `drop_logs` | 1 : 0..1 | `drop_logs.enrollment_id` (unique) | At most one completed-drop log per enrollment. |
+| `users` is dropped student in `drop_logs` | 1 : 0..N | `drop_logs.student_id` | |
+| `users` performs drop in `drop_logs` | 0..1 : 0..N | `drop_logs.dropped_by` | Actor (student or teacher); `dropped_by_role` stores their role. |
+| `subjects` in `drop_logs` | 1 : 0..N | `drop_logs.subject_id` | |
+| `users` performs `audit_logs` | 0..1 : 0..N | `audit_logs.user_id` (nullable) | `entity_type` + `entity_id` form a polymorphic reference (e.g. `enrollment`, `user`). |
+
+## Constraints and notes
+
+- `users.email` and `subjects.subject_code` are unique. `academic_terms` has a unique (`academic_year`, `semester`) index.
+- `enrollments.status` holds `pending`, `enrolled`, `rejected`, or `dropped` (the `EnrollmentStatus` enum). `requested_at`, `decided_at`, and `enrolled_at` record the lifecycle.
+- Delete rules: `subjects.academic_term_id` is `RESTRICT` (a term in use cannot be deleted; `AcademicTermController::destroy()` also checks and shows a message); `drop_logs` foreign keys to enrollments, students, and subjects are `RESTRICT` so history is retained; `audit_logs.user_id`, `enrollments.decided_by`, and `subjects.teacher_id` are `SET NULL`; `enrollments.student_id` and `.subject_id` cascade.
+- `drop_logs` has no `created_at`/`updated_at`; `dropped_at` is the event time.
+- `audit_logs.details` is JSON.
+
+The migrations in `database/migrations/` are the source of truth for exact column types.

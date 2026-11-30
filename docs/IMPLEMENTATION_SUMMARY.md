@@ -1,127 +1,114 @@
-# EZ Enroll Implementation Summary
+# EZ Enroll — Implementation Summary and Assignment Compliance
 
-This document summarizes the application work completed so far and separates implemented behavior from known gaps. It is intended to support project review and oral defense; it is not a claim that every assignment acceptance criterion is complete.
+This document maps the project to the CS06 Final Project Assignment (Sections 3, 4, 5, 6, 10, and 12) and separates what is implemented from what is still open. It supports the oral defense; it does not claim that every criterion is complete.
 
-## Project purpose
+## 1. Project purpose
 
-EZ Enroll supports university subject enrollment without an in-person request process. A student requests a seat, a teacher decides the request, and an enrolled student or the student's teacher can record a drop. The application records transaction history so users can see who performed an approval or drop.
+A student requests a seat in a subject; the owning teacher approves or rejects the request; an enrolled student or the owning teacher can drop. Rules (term open, active subject, capacity, prerequisites, schedule, duplicates) are enforced by domain classes in a database transaction, and every important event is audited.
 
-## Section 3 technology and minimum-specification checklist
+## 2. Section 3 — technology and minimum specifications
 
-| Requirement | Current status | Evidence or gap |
+| Requirement | Status | Evidence / gap |
 |---|---|---|
-| PHP, Laravel, MVC | Met | Laravel routes, controllers, models, and services implement the application workflow. |
-| MySQL/MariaDB, migrations, seeders | Met in the local setup | Migrations and `EZEnrollSeeder` define and populate the schema. The committed `.env.example` still defaults to SQLite, so configure `.env` for MySQL as described in the README. |
-| Blade with Bootstrap or Tailwind | Partial | Pages use Blade and Tailwind is configured; most application pages remain minimally styled. |
-| Laravel authentication and authorization | Met | Login and registration are implemented; role middleware and policies enforce student/teacher access. |
-| Git/GitHub with individual contributions | Not demonstrated yet | This local checkout shows one initial commit and uncommitted project changes. Each member needs real, attributable commits pushed to the group repository. |
-| PHPUnit or Pest business-rule tests | Met in the current checkout | Pest feature tests cover academic-term availability, subject search and filters, enrollment rules, state changes, authorization, drops, reports, and account actions; the latest full run passed 61 tests and 375 assertions. |
-| Laragon or equivalent | Met | The project is developed for Laragon on Windows. |
-| Five functional modules excluding authentication | Present, but some are incomplete | Subject management, enrollment transactions, business rules, reports, activity logging, and profile controls exist; see the gaps below for missing functions within some modules. |
-| Five application-specific classes | Met | Domain rules, `SeatCounter`, enrollment/drop/report services, controllers, policies, and models provide more than five application-specific classes. |
-| Five related business tables | Met | The current business schema includes users, subjects, subject prerequisites, enrollments, drop logs, and audit logs. |
-| Two roles with different permissions | Met | Student and teacher routes/actions are separated; teacher subject ownership is enforced. |
-| CRUD for at least three major entities | Not clearly met | Subject CRUD exists but its form omits capacity and schedule fields. User management is self-service rather than administrator CRUD, and enrollments use a constrained transaction workflow rather than full generic CRUD. |
-| End-to-end transaction with enforced rules and valid states | Met | The request → teacher decision → enrolled → drop flow uses services, rules, authorization, and database transactions. |
-| Search, filtering, pagination, and error handling | Met for subject browsing and reports | Subject search supports code, name, and description, with term and availability filters and query-preserving pagination. Report date input is validated; domain and form errors are surfaced. |
-| Two operational reports with date filters and print support | Met | Enrollment-versus-capacity and drop reports share inclusive date filters and have a browser print action. Enrollment counts filter currently enrolled records by `enrolled_at`; this is not an historical as-of report. |
-| Responsive interface | Not sufficiently demonstrated | Viewport metadata exists, but most pages lack responsive layout rules and remain minimally styled. |
+| PHP, Laravel, MVC | Met | `routes/web.php`, `app/Http/Controllers`, `app/Models`, `resources/views`, plus `app/Services` and `app/Domain`. |
+| MySQL/MariaDB, migrations, seeders | Met | `database/migrations/*`, `EZEnrollSeeder`. `.env.example` still defaults to SQLite — set MySQL in `.env` (see README). |
+| Blade + Bootstrap or Tailwind | Met (verify at demo) | Blade views styled by `public/css/ez-enroll-ui.css`; Tailwind 4 + Vite configured (`package.json`, `vite.config.js`). |
+| Laravel authentication; Gates/Policies/middleware | Met | `AuthController`, `LoginRequest`, `EnsureUserHasRole`, `SubjectPolicy`, `EnrollmentPolicy`. |
+| Git/GitHub with individual contributions | **Open** | Git history is dominated by one account; see [CONTRIBUTIONS.md](CONTRIBUTIONS.md). |
+| PHPUnit/Pest business-rule tests | Met | 61 Pest tests; see [TEST_PLAN.md](TEST_PLAN.md). Re-run and record the final result. |
+| Laragon/Herd/XAMPP | Met | Developed on Laragon. |
+| ≥ 5 modules excluding authentication | Met | User Management, Master Data (subjects, terms), Transactions, Business Rules, Reports, Audit Trail/Log — see section 4. |
+| ≥ 5 application-specific classes | Met | `SeatCounter`, `EnrollmentRule` + 6 rule classes, `EnrollmentService`, `DropService`, `ReportService`, policies, `AcademicTerm::isEnrollmentOpen()`. |
+| ≥ 5 related business tables | Met | `users`, `academic_terms`, `subjects`, `subject_prerequisites`, `enrollments`, `drop_logs`, `audit_logs`. |
+| Two roles, different permissions | Met | Student / Teacher. |
+| CRUD for ≥ 3 major entities | **Partly met** | Full CRUD: **Subject**, **AcademicTerm**. **Enrollment** is a controlled transaction (create, approve/reject, cancel, drop) rather than generic CRUD. **User** has create (register), update (profile), and deactivate, but no admin-managed list or reactivation. Be ready to explain this at the defense, or add an admin user screen. |
+| End-to-end transaction with enforced rules and valid state changes | Met | request → pending → enrolled/rejected → dropped. |
+| Search, filtering, pagination, error handling | Met | Subject search/filter/pagination; report date validation; `EnrollmentException` messages flashed to the user; policy 403s. |
+| Two operational reports, date filters, printable | Met | `ReportController` / `ReportService`; browser print. |
+| Responsive interface | **Verify** | Viewport meta tag and fluid layout in the shared stylesheet, which has only a few `@media` rules; check each page at phone width and record a screenshot. |
+| Automated core business-rule tests | Met | Rules, transitions, authorization, rollback, reports. |
 
-## Roles and workflows
+## 3. Section 4 — mandatory OOP requirements
 
-### Student
-
-- Registers and signs in as a student.
-- Updates their profile and course, changes their password, or deactivates their own account.
-- Browses active subjects and sees the offering teacher, assigned term, and availability.
-- Searches by subject code, name, or description; filters by academic term and availability. Future offerings remain visible as “Not available yet.”
-- Requests enrollment, then sees the pending or enrolled state.
-- Cancels a pending request or drops an enrolled subject from the subject list.
-- Views their own approval and drop history in **Log**.
-
-### Teacher
-
-- Registers and signs in as a teacher.
-- Creates and manages academic terms, then creates, edits, and deletes their own subject offerings assigned to a term.
-- Searches subjects by code, name, or description and filters by term.
-- Reviews pending enrollment requests for owned subjects and approves or rejects them.
-- Sees enrolled students on the dashboard and can drop a student with a reason.
-- Views activity in **Log** and operational data in **Reports**.
-
-There is no administrator role or account-management page. Deactivation is self-service and preserves historical records; teachers and students cannot reactivate accounts themselves.
-
-## Enrollment and drop transaction
-
-The main workflow is:
-
-1. `POST /subjects/{subject}/enrollments` enters through `EnrollmentController`.
-2. `EnrollmentService::request()` checks the student role and executes the request rules inside a database transaction.
-3. A valid request creates a `pending` enrollment and an audit event.
-4. A teacher's decision goes through the enrollment controller and `EnrollmentService::decide()`. It accepts only `pending → enrolled` or `pending → rejected`, verifies subject ownership, and checks approval rules before changing state.
-5. A drop goes through `DropService::drop()`. It permits an enrolled record to become `dropped`, writes a `drop_logs` record and an audit event in the same transaction, and releases the seat invariant. A student may cancel their own pending request without creating a drop-log entry.
-
-The checks cover duplicate pending/enrolled requests, active subjects, capacity, prerequisites, schedule conflicts, academic-term availability, role and ownership, and valid state changes. Enrollment is allowed only when the assigned term is active and today's date is inside its inclusive date range. Controllers handle HTTP input and responses; service and domain classes enforce the transaction rules.
-
-## Log and Reports
-
-- **Log** is an event history: it displays individual enrollment approvals and drops, including the student, course, subject, actor, and time, with role-based visibility.
-- **Reports** are teacher-only summaries. Enrollment Per Subject shows currently enrolled records by subject against capacity for the teacher's subjects. Drops by Date Range filters drop records inclusively and shows the student, course, subject, actor, actor role, and reason. The same optional from/to date range filters enrollment counts by `enrolled_at` and drop rows by `dropped_at`. The page has a browser print action.
-
-The enrollment report is a date-filtered count of records currently in the enrolled state, not an historical as-of report. The date range uses enrollment time; drop rows use drop time.
-
-## Section 4 mandatory OOP requirements
-
-| Principle | Implemented evidence | Assessment |
+| Principle | Evidence | Status |
 |---|---|---|
-| Encapsulation | `SeatCounter` keeps capacity and occupied seats private. `reserveSeat()` refuses to exceed capacity, and `releaseSeat()` refuses to decrement below zero when used with a valid starting count. | Met; both operations are used by enrollment/drop workflows. |
-| Inheritance | Concrete enrollment rules extend `EnrollmentRule`, which implements the shared final `check()` precondition and delegates to each subclass's `checkRule()`. | Met: the abstract parent centralizes student-role validation while each concrete rule supplies its own rule check. |
-| Polymorphism | `EnrollmentService` runs request/approval lists of rule objects through the `EnrollmentRuleInterface` and calls the same `check()` method. | Met; each concrete rule performs a distinct check. |
-| Abstraction | `EnrollmentRuleInterface` defines the common `check()` contract used by the service and rule classes. | Met. |
+| Encapsulation | `SeatCounter` — private `capacity`/`occupiedSeats`; `reserveSeat()` and `releaseSeat()` protect `0 ≤ occupied ≤ capacity`. | Met |
+| Inheritance | `EnrollmentRule` (abstract, final `check()` + abstract `checkRule()`) → six rule classes. | Met |
+| Polymorphism | `EnrollmentService::request()` / `decide()` call `check()` on a list of different rule objects. | Met |
+| Abstraction | `EnrollmentRuleInterface` and abstract `EnrollmentRule`. | Met |
 
-The exact file and method mapping is maintained in [OOP_MAPPING.md](OOP_MAPPING.md). The common role check is executed before every concrete rule check, and the rule set is used by live workflows and covered by feature tests.
+Exact files and methods, plus a request trace: [OOP_MAPPING.md](OOP_MAPPING.md). Controllers stay thin; business logic lives in services and domain classes. Unused code (`DropRequest`, `DropRequestController`) is legacy and not counted as OOP evidence.
 
-## Section 5 required modules
+## 4. Section 5 — required modules
 
-| Module | Current implementation | Assessment |
+| Module | Implementation | Status |
 |---|---|---|
-| User Management | Student/teacher registration, role selection, profile/password changes, and self-deactivation. | Partial: no administrator interface to manage accounts or reactivate users. |
-| Master Data | Teachers manage terms and create, edit, view, and delete their own subject offerings; subject records include capacity, schedule, units, active state, and term. Subject lists support search, term/availability filters, and pagination. | Implemented for the current subject and term scope. |
-| Transactions | Students request/cancel enrollment; teachers approve/reject; enrolled records can be dropped and tracked. | Met for the implemented enrollment workflow. |
-| Business Rules | Duplicate, active-subject, capacity, prerequisite, schedule, ownership, and state-transition checks. | Met and covered by feature tests. |
-| Reports | Enrollment-versus-capacity and date-filtered drops with a shared date range and browser print support. | Implemented; enrollment counts are filtered by enrollment date and still represent rows currently in the enrolled state. |
-| Audit Trail | Enrollment requests/decisions/cancellations/drops and account deactivation create audit events. | Partial: subject CRUD and ordinary profile changes are not currently audited. |
+| User Management | Register with role, profile, password change, self-deactivation; inactive users cannot log in. | Partial — no admin screen to list users or reactivate. |
+| Master Data | Subject and academic-term CRUD with validation, search, filtering, pagination. | Met (prerequisites are seed-only). |
+| Transactions | Request, cancel, approve/reject, drop; pending-request queue; dashboards. | Met |
+| Business Rules | Duplicate, active subject, term window, capacity, prerequisites, schedule, ownership, state transitions. | Met |
+| Reports | *Enrollment Per Subject* and *Drops by Date Range* with date filters and print. | Met |
+| Audit Trail | `audit_logs` for requests, decisions, cancellations, drops, deactivation; **Log** page shows approvals and drops. | Partial — subject/term CRUD and profile edits are not audited; no general audit viewer. |
 
-Authentication is not counted as a module. Six functional areas are present, but that count alone does not satisfy the missing functions noted above.
+## 5. Section 6 — UML and design deliverables
 
-## Data model
+| Deliverable | File | Status |
+|---|---|---|
+| Class diagram | [CLASS_DIAGRAM.md](CLASS_DIAGRAM.md) | Present — classes, attributes, methods, visibility, relationships. |
+| ERD | [ERD.md](ERD.md), [EZ-Enroll-ERD.drawio](EZ-Enroll-ERD.drawio) | Present — keys and cardinalities. The draw.io file was not regenerated in this revision; confirm it still matches the migrations. |
+| OOP mapping | [OOP_MAPPING.md](OOP_MAPPING.md) | Present |
 
-The main business tables are:
+## 6. Section 10 — submission checklist
 
-- `users`
-- `academic_terms`
-- `subjects`
-- `subject_prerequisites`
-- `enrollments`
-- `drop_logs`
-- `audit_logs`
+| Item | Location | Status |
+|---|---|---|
+| Title page with members and roles | README (roles to be filled in) | Fill in roles |
+| Introduction, problem statement, objectives, scope | [REQUIREMENTS.md](REQUIREMENTS.md) | Done |
+| Functional and non-functional requirements | [REQUIREMENTS.md](REQUIREMENTS.md) | Done |
+| UML diagrams and ERD | CLASS_DIAGRAM.md, ERD.md | Done |
+| Four OOP principles with file/class/method references | OOP_MAPPING.md | Done |
+| Screenshots of all modules | [SCREENSHOTS.md](SCREENSHOTS.md) (checklist) | **To capture** |
+| Test plan, cases, results | [TEST_PLAN.md](TEST_PLAN.md) | Plan/cases done; **record final run** |
+| Installation instructions | README | Done |
+| User manual | [USER_MANUAL.md](USER_MANUAL.md) | Done |
+| GitHub URL | README | Done |
+| Individual contribution log | [CONTRIBUTIONS.md](CONTRIBUTIONS.md) | **Members must complete** |
+| Complete source, migrations, seeders, tests, README | Repository | Present |
+| Sanitized `.env.example` | `.env.example` | Present; consider MySQL defaults and `APP_NAME=EZ Enroll` |
+| No real `.env` / secrets / dumps | `.gitignore` excludes `.env*` except `.env.example` | Met |
 
-`drop_requests` remains as a legacy table. The current approval workflow stores decisions on `enrollments`; completed drops are stored in `drop_logs`. See the [ERD](ERD.md) and its [editable draw.io source](EZ-Enroll-ERD.drawio) for keys and cardinalities.
+## 7. Section 12 — final acceptance criteria
 
-## Authorization and audit
+| Criterion | Status |
+|---|---|
+| Installs and runs in the development environment | Met per README steps; confirm on a clean machine. |
+| Role-based access and ≥ 5 modules function | Met |
+| ≥ 1 end-to-end transaction enforcing constraints | Met |
+| All four OOP principles demonstrable in application-specific code | Met |
+| Migrations, relationships, reports, diagrams, documentation complete | Mostly — see open items below. |
+| Automated tests cover critical rules; each student prepared | Tests met; defense preparation is each member's responsibility. |
 
-Authenticated routes use role middleware, and policies enforce subject/enrollment ownership. Inactive users are rejected during login. Enrollment requests, decisions, cancellations, drops, and account deactivation create audit events. Subject CRUD and ordinary profile edits are not currently audited.
+## 8. Roles and workflows (summary)
 
-## Verification
+- **Student:** register → browse/search/filter subjects → request → see pending/enrolled → cancel or drop → view Log.
+- **Teacher:** manage terms and own subjects → review pending requests → approve/reject → drop students with a reason → Log and Reports.
+- There is no administrator role. Deactivation is self-service and preserves history.
 
-The latest `php artisan test --compact` run passed **61 tests with 375 assertions**. Focused feature tests cover academic-term management and availability, subject search and filters, enrollment rules and state transitions, reports, and existing authentication, authorization, drop, audit, and profile workflows.
+## 9. Enrollment and drop transaction
 
-## Remaining work against the assignment
+1. `POST /subjects/{subject}/enrollments` → `EnrollmentController::store()`.
+2. `EnrollmentService::request()` — transaction, row lock, six request rules, `pending` enrollment, audit row.
+3. `PATCH /teacher/enrollments/{enrollment}` → `EnrollmentService::decide()` — only `pending → enrolled|rejected`, ownership check, five approval rules, audit row.
+4. `DELETE …` → `DropService::drop()` — `enrolled → dropped`, `SeatCounter::releaseSeat()`, `drop_logs` + audit row in one transaction; a student cancelling a pending request deletes it and writes only an audit entry.
 
-The current implementation is functional but should not yet be described as fully compliant:
+## 10. Known open items (priority order)
 
-1. Clarify and implement full CRUD for at least three major entities; add an appropriate account-management/activation workflow if required by the instructor.
-2. Improve responsive layouts and verify them at narrow screen sizes.
-3. Finish project submission materials: user instructions, requirements/scope, screenshots, test plan/results, third-party library acknowledgments, and individual contribution records.
-4. Record each student's real contributions in Git commits and push them to the group repository. The local checkout currently does not provide sufficient per-member commit evidence.
+1. **Git evidence** — each member needs their own attributable commits; merge or reconcile branch `dea`; see CONTRIBUTIONS.md.
+2. **Three-entity CRUD** — decide whether Subject + AcademicTerm + (Enrollment workflow / User self-service) is acceptable to the instructor, or add admin user management and/or prerequisite management to make the third entity unambiguous.
+3. **Screenshots and final test run** — capture per SCREENSHOTS.md and record the result in TEST_PLAN.md.
+4. **Responsive check** — test every page at phone width; add `@media` rules where needed.
+5. **Audit coverage** — optionally audit subject/term CRUD and add an audit-log viewer.
+6. **Housekeeping** — remove or document the legacy `drop_requests` table/model/controller; set `.env.example` to MySQL and `APP_NAME`.
+7. **Draw.io ERD** — re-sync with the migrations if the schema changes.
 
 The chronological record of changes is in [LOG.md](LOG.md).
