@@ -19,7 +19,11 @@ class ReportController
             'to' => ['nullable', 'date', 'after_or_equal:from'],
         ]);
 
-        $subjects = $reportService->enrollmentPerSubject($teacher);
+        $subjects = $reportService->enrollmentPerSubject(
+            $teacher,
+            $filters['from'] ?? null,
+            $filters['to'] ?? null,
+        );
         $drops = $reportService->dropsByDateRange(
             $teacher,
             $filters['from'] ?? null,

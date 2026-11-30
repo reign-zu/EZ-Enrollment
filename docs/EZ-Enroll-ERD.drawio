@@ -16,8 +16,12 @@
           <mxGeometry x="30" y="100" width="350" height="340" as="geometry"/>
         </mxCell>
 
-        <mxCell id="subjects" value="&lt;b&gt;SUBJECTS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;subject_code : varchar (UK)&lt;br&gt;subject_name : varchar&lt;br&gt;description : text NULL&lt;br&gt;units : unsigned tinyint&lt;br&gt;capacity : unsigned smallint&lt;br&gt;schedule_day : varchar NULL&lt;br&gt;start_time : time NULL&lt;br&gt;end_time : time NULL&lt;br&gt;FK teacher_id : bigint NULL&lt;br&gt;is_active : boolean&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
-          <mxGeometry x="470" y="100" width="360" height="370" as="geometry"/>
+        <mxCell id="subjects" value="&lt;b&gt;SUBJECTS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;subject_code : varchar (UK)&lt;br&gt;subject_name : varchar&lt;br&gt;description : text NULL&lt;br&gt;units : unsigned tinyint&lt;br&gt;capacity : unsigned smallint&lt;br&gt;schedule_day : varchar NULL&lt;br&gt;start_time : time NULL&lt;br&gt;end_time : time NULL&lt;br&gt;FK teacher_id : bigint NULL&lt;br&gt;FK academic_term_id : bigint NULL&lt;br&gt;is_active : boolean&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="470" y="100" width="360" height="400" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="academic_terms" value="&lt;b&gt;ACADEMIC_TERMS&lt;/b&gt;&lt;hr&gt;PK id : bigint&lt;br&gt;academic_year : varchar&lt;br&gt;semester : varchar&lt;br&gt;start_date : date&lt;br&gt;end_date : date&lt;br&gt;is_active : boolean&lt;br&gt;created_at : timestamp&lt;br&gt;updated_at : timestamp" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1370" y="500" width="390" height="210" as="geometry"/>
         </mxCell>
 
         <mxCell id="prerequisites" value="&lt;b&gt;SUBJECT_PREREQUISITES&lt;/b&gt;&lt;hr&gt;PK, FK subject_id : bigint&lt;br&gt;PK, FK prerequisite_id : bigint&lt;br&gt;Composite PK (subject_id, prerequisite_id)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
@@ -40,8 +44,12 @@
           <mxGeometry x="950" y="760" width="360" height="280" as="geometry"/>
         </mxCell>
 
-        <mxCell id="notes" value="&lt;b&gt;Schema notes&lt;/b&gt;&lt;hr&gt;• Subject approval is stored on ENROLLMENTS; DROP_REQUESTS is retained as legacy data.&lt;br&gt;• DROP_LOGS.enrollment_id is unique, so an enrollment has at most one completed-drop log.&lt;br&gt;• DROP_LOGS student and subject references restrict deletion to preserve history; dropped_by is nullable.&lt;br&gt;• AUDIT_LOGS.entity_id is polymorphic and intentionally has no database FK.&lt;br&gt;• Laravel infrastructure tables (sessions, password_reset_tokens, cache, jobs) are omitted.&lt;br&gt;• Academic-term tracking has been removed." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="notes" value="&lt;b&gt;Schema notes&lt;/b&gt;&lt;hr&gt;• Subject approval is stored on ENROLLMENTS; DROP_REQUESTS is retained as legacy data.&lt;br&gt;• DROP_LOGS.enrollment_id is unique, so an enrollment has at most one completed-drop log.&lt;br&gt;• DROP_LOGS student and subject references restrict deletion to preserve history; dropped_by is nullable.&lt;br&gt;• AUDIT_LOGS.entity_id is polymorphic and intentionally has no database FK.&lt;br&gt;• Subject offerings optionally reference one academic term for legacy compatibility; new offerings require a term.&lt;br&gt;• Laravel infrastructure tables (sessions, password_reset_tokens, cache, jobs) are omitted." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="1370" y="100" width="390" height="330" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel_academic_term" value="term 1 to 0..* subject offerings; FK nullable for legacy rows" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#6c8ebf;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.25;entryX=1;entryY=0.8;" edge="1" parent="1" source="academic_terms" target="subjects">
+          <mxGeometry relative="1" as="geometry"/>
         </mxCell>
 
         <mxCell id="rel_teacher" value="Teacher: each subject has 0..1; each user teaches 0..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=none;endArrow=none;strokeColor=#666666;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="users" target="subjects">

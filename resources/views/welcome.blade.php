@@ -35,6 +35,7 @@
                                 <a href="{{ route('drop-logs.index') }}">Log</a>
                             @elseif (auth()->user()->role === 'teacher')
                                 <a href="{{ route('teacher.enrollments.pending') }}">Pending requests</a>
+                                <a href="{{ route('academic-terms.index') }}">Academic Terms</a>
                                 <a href="{{ route('reports.index') }}">Reports</a>
                                 <a href="{{ route('drop-logs.index') }}">Log</a>
                             @endif

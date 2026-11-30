@@ -7,6 +7,7 @@
                 @if ($group !== 'teacher')
                     <th>Offered By</th>
                 @endif
+                <th>Academic Term</th>
                 <th>Description</th>
                 <th>Actions</th>
             </tr>
@@ -19,6 +20,14 @@
                     @if ($group !== 'teacher')
                         <td>{{ $subject->teacher?->name ?? 'Unknown teacher' }}</td>
                     @endif
+                    <td>
+                        @if ($subject->academicTerm)
+                            {{ $subject->academicTerm->academic_year }} — {{ $subject->academicTerm->semester }}
+                            ({{ $subject->academicTerm->start_date->format('M d, Y') }} to {{ $subject->academicTerm->end_date->format('M d, Y') }})
+                        @else
+                            Term not assigned
+                        @endif
+                    </td>
                     <td>{{ $subject->description }}</td>
                     <td>
                         <a href="{{ route('subjects.show', $subject) }}">View</a>
@@ -45,6 +54,8 @@
                                     @method('DELETE')
                                     <button type="submit">Cancel Request</button>
                                 </form>
+                            @elseif (! $subject->academicTerm?->isEnrollmentOpen())
+                                | <strong>{{ $subject->academicTerm?->enrollmentAvailabilityMessage() ?? 'Not available yet' }}</strong>
                             @else
                                 | <form action="{{ route('enrollments.store', $subject) }}" method="POST" style="display: inline;">
                                     @csrf

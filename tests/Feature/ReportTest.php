@@ -144,6 +144,40 @@ test('drop report applies inclusive date filters and only includes the teacher o
         ->assertDontSee('CS999');
 });
 
+test('enrollment report applies the selected dates to current enrollment counts', function () {
+    $teacher = User::factory()->create(['role' => 'teacher']);
+    $subject = Subject::create([
+        'subject_code' => 'CS101',
+        'subject_name' => 'Programming',
+        'capacity' => 10,
+        'teacher_id' => $teacher->id,
+        'is_active' => true,
+    ]);
+
+    foreach ([
+        ['name' => 'Inside Date Range', 'enrolled_at' => '2026-11-15 09:00:00'],
+        ['name' => 'Outside Date Range', 'enrolled_at' => '2026-11-21 09:00:00'],
+    ] as $row) {
+        Enrollment::create([
+            'student_id' => User::factory()->create([
+                'role' => 'student',
+                'name' => $row['name'],
+            ])->id,
+            'subject_id' => $subject->id,
+            'status' => EnrollmentStatus::Enrolled,
+            'requested_at' => $row['enrolled_at'],
+            'enrolled_at' => $row['enrolled_at'],
+        ]);
+    }
+
+    $this->actingAs($teacher)
+        ->get(route('reports.index', ['from' => '2026-11-10', 'to' => '2026-11-20']))
+        ->assertOk()
+        ->assertSeeInOrder(['CS101', 'Programming', '1', '10', '9'])
+        ->assertSee('name="from" type="date" value="2026-11-10"', false)
+        ->assertSee('name="to" type="date" value="2026-11-20"', false);
+});
+
 test('students cannot access teacher reports', function () {
     $student = User::factory()->create(['role' => 'student']);
 

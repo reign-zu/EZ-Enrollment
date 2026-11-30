@@ -14,13 +14,24 @@ class ReportService
     /**
      * @return Collection<int, Subject>
      */
-    public function enrollmentPerSubject(User $teacher): Collection
+    public function enrollmentPerSubject(User $teacher, ?string $from, ?string $to): Collection
     {
         return Subject::query()
             ->where('teacher_id', $teacher->id)
             ->withCount([
-                'enrollments as enrolled_count' => static fn (Builder $query): Builder => $query
-                    ->where('status', EnrollmentStatus::Enrolled->value),
+                'enrollments as enrolled_count' => static function (Builder $query) use ($from, $to): Builder {
+                    $query->where('status', EnrollmentStatus::Enrolled->value);
+
+                    if ($from !== null) {
+                        $query->whereDate('enrolled_at', '>=', $from);
+                    }
+
+                    if ($to !== null) {
+                        $query->whereDate('enrolled_at', '<=', $to);
+                    }
+
+                    return $query;
+                },
             ])
             ->orderBy('subject_code')
             ->get();

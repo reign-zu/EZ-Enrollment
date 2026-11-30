@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\AcademicTerm;
 use App\Models\AuditLog;
 use App\Models\DropLog;
 use App\Models\Enrollment;
@@ -17,6 +18,29 @@ class EZEnrollSeeder extends Seeder
      */
     public function run(): void
     {
+        $currentTerm = AcademicTerm::firstOrCreate(
+            [
+                'academic_year' => '2026-2027',
+                'semester' => 'First Semester',
+            ],
+            [
+                'start_date' => today()->subMonth()->toDateString(),
+                'end_date' => today()->addMonth()->toDateString(),
+                'is_active' => true,
+            ],
+        );
+        $futureTerm = AcademicTerm::firstOrCreate(
+            [
+                'academic_year' => '2026-2027',
+                'semester' => 'Second Semester',
+            ],
+            [
+                'start_date' => today()->addMonths(2)->toDateString(),
+                'end_date' => today()->addMonths(5)->toDateString(),
+                'is_active' => false,
+            ],
+        );
+
         $teacher = User::firstOrCreate(
             ['email' => 'teacher.one@example.test'],
             [
@@ -71,14 +95,19 @@ class EZEnrollSeeder extends Seeder
             ['subject_code' => 'CS301', 'subject_name' => 'Software Engineering', 'units' => 3, 'capacity' => 20, 'schedule_day' => 'Friday', 'start_time' => '10:00:00', 'end_time' => '12:00:00'],
         ];
 
-        $subjects = collect($subjectRows)->mapWithKeys(function (array $attributes, int $index) use ($teacher, $secondTeacher): array {
+        $subjects = collect($subjectRows)->mapWithKeys(function (array $attributes, int $index) use ($teacher, $secondTeacher, $currentTerm, $futureTerm): array {
             $attributes['teacher_id'] = $index < 5 ? $teacher->id : $secondTeacher->id;
+            $attributes['academic_term_id'] = $index < 9 ? $currentTerm->id : $futureTerm->id;
             $attributes['is_active'] = true;
 
             $subject = Subject::firstOrCreate(
                 ['subject_code' => $attributes['subject_code']],
                 $attributes,
             );
+
+            if ($subject->academic_term_id === null) {
+                $subject->update(['academic_term_id' => $attributes['academic_term_id']]);
+            }
 
             return [$subject->subject_code => $subject];
         });

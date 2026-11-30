@@ -1,12 +1,80 @@
 <?php
 
 use App\Enums\EnrollmentStatus;
+use App\Models\AcademicTerm;
 use App\Models\Enrollment;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->academicTerm = AcademicTerm::create([
+        'academic_year' => '2026-2027',
+        'semester' => 'Active Test Term',
+        'start_date' => today()->subDay(),
+        'end_date' => today()->addDay(),
+        'is_active' => true,
+    ]);
+});
+
+test('students can search and filter subjects while pagination keeps filters', function () {
+    $student = User::factory()->create(['role' => 'student']);
+    $teacher = User::factory()->create(['role' => 'teacher']);
+    Subject::create([
+        'subject_code' => 'CS101',
+        'subject_name' => 'Programming Fundamentals',
+        'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
+        'is_active' => true,
+    ]);
+    Subject::create([
+        'subject_code' => 'MATH101',
+        'subject_name' => 'College Algebra',
+        'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($student)
+        ->get(route('subjects.index', [
+            'search' => 'Programming',
+            'academic_term_id' => $this->academicTerm->id,
+            'availability' => 'available',
+        ]))
+        ->assertOk()
+        ->assertSee('Programming Fundamentals')
+        ->assertDontSee('College Algebra')
+        ->assertSee('value="Programming"', false)
+        ->assertSee('name="academic_term_id"', false);
+});
+
+test('students see future-term subjects as not available yet without a request action', function () {
+    $student = User::factory()->create(['role' => 'student']);
+    $teacher = User::factory()->create(['role' => 'teacher']);
+    $futureTerm = AcademicTerm::create([
+        'academic_year' => '2026-2027',
+        'semester' => 'Future Test Term',
+        'start_date' => today()->addDay(),
+        'end_date' => today()->addMonths(3),
+        'is_active' => true,
+    ]);
+    $subject = Subject::create([
+        'subject_code' => 'CS202',
+        'subject_name' => 'Future Web Programming',
+        'teacher_id' => $teacher->id,
+        'academic_term_id' => $futureTerm->id,
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($student)
+        ->get(route('subjects.index'))
+        ->assertOk()
+        ->assertSee('2026-2027 — Future Test Term')
+        ->assertSee('Not available yet')
+        ->assertDontSee('action="'.route('enrollments.store', $subject).'"', false);
+});
 
 test('students can browse active subjects but do not see management controls', function () {
     $student = User::factory()->create(['role' => 'student']);
@@ -18,6 +86,7 @@ test('students can browse active subjects but do not see management controls', f
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
 
@@ -46,12 +115,14 @@ test('enrolled students can drop subjects directly from the subject list', funct
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     Subject::create([
         'subject_code' => 'CS102',
         'subject_name' => 'Data Structures',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     $enrollment = Enrollment::create([
@@ -90,6 +161,7 @@ test('pending students can cancel requests directly from the subject list', func
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     $enrollment = Enrollment::create([
@@ -115,6 +187,7 @@ test('students cannot view active subjects without a teacher owner', function ()
     $subject = Subject::create([
         'subject_code' => 'CS101',
         'subject_name' => 'Unassigned Programming',
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
 
@@ -135,6 +208,7 @@ test('students cannot access subject create edit update or delete actions', func
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
     ]);
 
     $this->actingAs($student)->get(route('subjects.create'))->assertForbidden();
@@ -152,18 +226,33 @@ test('students cannot access subject create edit update or delete actions', func
 
 test('teachers create subjects assigned to themselves', function () {
     $teacher = User::factory()->create(['role' => 'teacher']);
+    $anotherTerm = AcademicTerm::create([
+        'academic_year' => '2026-2027',
+        'semester' => 'Future Test Term',
+        'start_date' => today()->addMonth(),
+        'end_date' => today()->addMonths(4),
+        'is_active' => false,
+    ]);
 
     $this->actingAs($teacher)
         ->post(route('subjects.store'), [
             'subject_code' => 'CS101',
             'subject_name' => 'Programming',
             'description' => 'Intro programming',
+            'units' => 3,
+            'capacity' => 30,
+            'schedule_day' => 'Monday',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+            'academic_term_id' => $anotherTerm->id,
+            'is_active' => '1',
         ])
         ->assertRedirect(route('subjects.index'));
 
     $this->assertDatabaseHas('subjects', [
         'subject_code' => 'CS101',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $anotherTerm->id,
     ]);
 });
 
@@ -174,6 +263,7 @@ test('teachers cannot edit or delete subjects owned by another teacher', functio
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $anotherTeacher->id,
+        'academic_term_id' => $this->academicTerm->id,
     ]);
 
     $this->actingAs($teacher)->get(route('subjects.edit', $subject))->assertForbidden();
@@ -195,12 +285,27 @@ test('teachers can edit and delete subjects they own', function () {
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
+        'units' => 3,
+        'capacity' => 30,
+        'schedule_day' => 'Monday',
+        'start_time' => '08:00:00',
+        'end_time' => '10:00:00',
+        'is_active' => true,
     ]);
 
     $this->actingAs($teacher)
         ->put(route('subjects.update', $subject), [
             'subject_code' => 'CS101',
             'subject_name' => 'Updated Programming',
+            'description' => null,
+            'units' => 3,
+            'capacity' => 30,
+            'schedule_day' => 'Monday',
+            'start_time' => '08:00',
+            'end_time' => '10:00',
+            'academic_term_id' => $this->academicTerm->id,
+            'is_active' => '1',
         ])
         ->assertRedirect(route('subjects.index'));
 
@@ -223,6 +328,7 @@ test('teachers only see and view subjects they own', function () {
         'subject_code' => 'CS101',
         'subject_name' => 'Programming',
         'teacher_id' => $anotherTeacher->id,
+        'academic_term_id' => $this->academicTerm->id,
     ]);
 
     $this->actingAs($teacher)

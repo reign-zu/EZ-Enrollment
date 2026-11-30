@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\AcademicTermController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DropLogController;
@@ -71,6 +72,12 @@ Route::middleware(['auth', 'role:student,teacher'])->group(function () {
     });
 
     Route::middleware('role:teacher')->group(function () {
+        Route::get('/academic-terms', [AcademicTermController::class, 'index'])->name('academic-terms.index');
+        Route::get('/academic-terms/create', [AcademicTermController::class, 'create'])->name('academic-terms.create');
+        Route::post('/academic-terms', [AcademicTermController::class, 'store'])->name('academic-terms.store');
+        Route::get('/academic-terms/{academicTerm}/edit', [AcademicTermController::class, 'edit'])->name('academic-terms.edit');
+        Route::put('/academic-terms/{academicTerm}', [AcademicTermController::class, 'update'])->name('academic-terms.update');
+        Route::delete('/academic-terms/{academicTerm}', [AcademicTermController::class, 'destroy'])->name('academic-terms.destroy');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/teacher/enrollments/pending', [EnrollmentController::class, 'pending'])
             ->name('teacher.enrollments.pending');

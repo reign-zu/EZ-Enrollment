@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Domain\Enrollment\EnrollmentException;
 use App\Domain\Enrollment\EnrollmentRuleInterface;
+use App\Domain\Enrollment\Rules\AcademicTermRule;
 use App\Domain\Enrollment\Rules\ActiveSubjectRule;
 use App\Domain\Enrollment\Rules\CapacityRule;
 use App\Domain\Enrollment\Rules\DuplicateEnrollmentRule;
@@ -110,6 +111,7 @@ class EnrollmentService
     {
         return [
             new ActiveSubjectRule,
+            new AcademicTermRule,
             new CapacityRule,
             new PrerequisiteRule,
             new ScheduleConflictRule,
@@ -124,6 +126,7 @@ class EnrollmentService
     {
         return [
             new ActiveSubjectRule,
+            new AcademicTermRule,
             new CapacityRule,
             new PrerequisiteRule,
             new ScheduleConflictRule,
