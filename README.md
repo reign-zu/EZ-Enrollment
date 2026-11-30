@@ -19,15 +19,13 @@ Per-member work is recorded in [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
 
 ## Problem statement and objectives
 
-Manual enrollment is slow and error-prone: seats are oversold, prerequisites and schedule clashes go unnoticed, and nobody can say afterwards who approved or dropped a student. EZ Enroll aims to:
+Manual enrollment is slow and error-prone: seats are oversold, and nobody can say afterwards who approved or dropped a student. EZ Enroll aims to:
 
-1. Let students request enrollment online, with eligibility checked automatically.
+1. Let students request enrollment online.
 2. Give teachers control over approval of requests for the subjects they own.
 3. Guarantee that seat counts, prerequisites, schedules, and state transitions can never be violated.
 4. Keep a history of approvals, drops, and account events, and provide two operational reports.
 5. Demonstrate encapsulation, inheritance, polymorphism, and abstraction in application-specific code (not just framework features).
-
-Full scope and requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ## Features at a glance
 
@@ -139,7 +137,6 @@ Exact files, methods, and a request trace (route → controller → service → 
 | [docs/OOP_MAPPING.md](docs/OOP_MAPPING.md) | The four OOP principles mapped to files, classes, methods; request trace |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Test plan, test cases, results |
 | [docs/USER_MANUAL.md](docs/USER_MANUAL.md) | Step-by-step guide for students and teachers |
-| [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) | Screenshot checklist for every module |
 | [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) | Individual contribution log with Git evidence |
 | [docs/IMPLEMENTATION_SUMMARY.md](docs/IMPLEMENTATION_SUMMARY.md) | Compliance checklist against the assignment, with honest gaps |
 | [docs/LOG.md](docs/LOG.md) | Chronological development log |
