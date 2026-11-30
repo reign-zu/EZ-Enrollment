@@ -131,7 +131,6 @@ Exact files, methods, and a request trace (route → controller → service → 
 
 | Document | Contents |
 |---|---|
-| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Introduction, problem statement, objectives, scope, functional and non-functional requirements |
 | [docs/CLASS_DIAGRAM.md](docs/CLASS_DIAGRAM.md) | Class diagram (attributes, methods, visibility, relationships) |
 | [docs/ERD.md](docs/ERD.md) | ERD with keys and cardinalities ([draw.io source](docs/EZ-Enroll-ERD.drawio)) |
 | [docs/OOP_MAPPING.md](docs/OOP_MAPPING.md) | The four OOP principles mapped to files, classes, methods; request trace |
@@ -154,3 +153,5 @@ Exact files, methods, and a request trace (route → controller → service → 
 ## Academic integrity
 
 This project is original group work; third-party libraries are acknowledged above. Any AI assistance used during development or documentation must be disclosed according to the instructor's policy, and each member must be able to explain and defend the code they own.
+
+Developed with assistance from GitHub Copilot and Claude Sonnet 5.5 (Anthropic); all AI-assisted code and documentation was reviewed by the group, which can explain and defend it.
