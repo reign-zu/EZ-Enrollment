@@ -1,0 +1,327 @@
+:root {
+    color-scheme: light;
+    --enroll-green-50: #f0fdf4;
+    --enroll-green-100: #dcfce7;
+    --enroll-green-200: #bbf7d0;
+    --enroll-green-500: #22c55e;
+    --enroll-green-600: #16a34a;
+    --enroll-green-700: #15803d;
+    --enroll-green-900: #14532d;
+    --enroll-ink: #17321f;
+    --enroll-muted: #5b7a66;
+    --enroll-line: #d7eadc;
+    --enroll-card: #ffffff;
+    --enroll-background: #f4faf6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background:
+        radial-gradient(circle at 12% 0%, var(--enroll-green-200) 0, transparent 38%),
+        radial-gradient(circle at 95% 100%, var(--enroll-green-100) 0, transparent 42%),
+        var(--enroll-background);
+    background-attachment: fixed;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 2rem clamp(1rem, 4vw, 3rem);
+    color: var(--enroll-ink);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background:
+        radial-gradient(circle at 12% 0%, var(--enroll-green-200) 0, transparent 38%),
+        radial-gradient(circle at 95% 100%, var(--enroll-green-100) 0, transparent 42%),
+        var(--enroll-background) !important;
+}
+
+body > main {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background: var(--enroll-card);
+    border: 1px solid var(--enroll-line);
+    border-top: 5px solid var(--enroll-green-600);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgb(22 101 52 / 12%);
+}
+
+body > header {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto 1.25rem;
+    padding: 1.25rem clamp(1rem, 3vw, 2rem);
+    color: var(--enroll-ink);
+    background: var(--enroll-card);
+    border: 1px solid var(--enroll-line);
+    border-top: 5px solid var(--enroll-green-600);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgb(22 101 52 / 12%);
+}
+
+body > header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+body > header nav > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+body > header nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.4rem;
+    padding: 0.45rem 0.85rem;
+    background: var(--enroll-green-50);
+    border: 1px solid var(--enroll-green-200);
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+body > h1 {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto 1.25rem;
+    padding-bottom: 0.75rem;
+    color: var(--enroll-green-900);
+    border-bottom: 3px solid var(--enroll-green-500);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    letter-spacing: -0.02em;
+}
+
+h1,
+h2,
+h3 {
+    color: var(--enroll-green-900);
+}
+
+h2 {
+    margin-top: 1.75rem;
+}
+
+p {
+    line-height: 1.6;
+}
+
+a {
+    color: var(--enroll-green-700);
+    font-weight: 600;
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: var(--enroll-green-900);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    min-height: 2.5rem;
+    padding: 0.55rem 1rem;
+    color: #ffffff;
+    background: var(--enroll-green-600);
+    border: 1px solid var(--enroll-green-600);
+    border-radius: 9px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 80ms ease;
+}
+
+button:hover {
+    background: var(--enroll-green-700);
+    border-color: var(--enroll-green-700);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--enroll-green-500);
+    outline-offset: 2px;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+select,
+textarea {
+    width: 100%;
+    max-width: 100%;
+    min-height: 2.6rem;
+    padding: 0.55rem 0.7rem;
+    color: var(--enroll-ink);
+    background: #ffffff;
+    border: 1px solid #bdd7c4;
+    border-radius: 8px;
+}
+
+textarea {
+    min-height: 6rem;
+}
+
+label {
+    color: var(--enroll-green-900);
+    font-weight: 600;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--enroll-green-600);
+}
+
+label[for="remember"] {
+    display: inline;
+    margin: 0 0 0 0.35rem;
+}
+
+form label {
+    display: block;
+    margin: 0.85rem 0 0.35rem;
+}
+
+table {
+    width: 100%;
+    margin: 1rem 0;
+    border-collapse: collapse;
+    background: var(--enroll-card);
+}
+
+th,
+td {
+    padding: 0.75rem;
+    border: 1px solid var(--enroll-line);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    color: var(--enroll-green-900);
+    background: var(--enroll-green-50);
+    font-size: 0.85rem;
+}
+
+tbody tr:nth-child(even) {
+    background: #fbfefc;
+}
+
+[role="alert"] {
+    padding: 0.65rem 0.85rem;
+    color: #8f1d1d;
+    background: #fff1f1;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+}
+
+nav[role="navigation"] {
+    margin-top: 1.25rem;
+    color: var(--enroll-muted);
+}
+
+nav[role="navigation"] a,
+nav[role="navigation"] span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    margin: 0.1rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--enroll-line);
+    border-radius: 7px;
+    background: var(--enroll-card);
+    text-decoration: none;
+}
+
+nav[role="navigation"] svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 1rem;
+    }
+
+    body > main {
+        padding: 1.25rem;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    form > button {
+        margin-top: 0.75rem;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --enroll-ink: #e3f3e8;
+        --enroll-muted: #8fb09b;
+        --enroll-line: #294835;
+        --enroll-card: #11231a;
+        --enroll-background: #08130d;
+        --enroll-green-50: #0d1c14;
+        --enroll-green-100: #183222;
+        --enroll-green-200: #1f4630;
+        --enroll-green-900: #bbf7d0;
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+    select,
+    textarea {
+        color: var(--enroll-ink);
+        background: #0d1c14;
+        border-color: var(--enroll-line);
+    }
+
+    tbody tr:nth-child(even) {
+        background: #0d1c14;
+    }
+
+    [role="alert"] {
+        color: #fecaca;
+        background: #351719;
+        border-color: #7f3035;
+    }
+}
+
+@media print {
+    html,
+    body {
+        min-height: 0;
+        padding: 0;
+        background: #ffffff;
+    }
+
+    body > main {
+        max-width: none;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+}
