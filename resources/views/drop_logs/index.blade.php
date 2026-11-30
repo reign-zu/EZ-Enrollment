@@ -10,10 +10,10 @@
 <body>
     <main>
         <h1>Log</h1>
-        <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+        <p><a class="btn btn-secondary btn-back" href="{{ route('dashboard') }}">Back to Dashboard</a></p>
 
         @if (auth()->user()->role === 'teacher')
-            <p><a href="{{ route('subjects.index') }}">My subjects</a></p>
+            <p><a class="btn btn-secondary btn-back" href="{{ route('subjects.index') }}">My subjects</a></p>
         @endif
 
         <h2>Enrollment Approvals</h2>

@@ -1,115 +1,159 @@
-# EZ Enroll
+# EZ Enroll — Student Enrollment System
 
-EZ Enroll is a Laravel student-enrollment system for the CS06 OOP Final Project, Group 10. Students browse subjects and request enrollment; teachers review requests, manage their own subjects, and record drops. The application demonstrates application-specific OOP through enrollment rules, controlled seat counting, and transactional workflows.
+**CS06: Object-Oriented Programming — Final Project (Section CS B), Group 10 — Student Enrollment**
+Department of Computing and Information Science
 
-## Features
+EZ Enroll is a database-driven Laravel web application that replaces an in-person subject-enrollment process. A **student** browses subjects and requests a seat; a **teacher** reviews each request and approves or rejects it; either party can later record a drop. Every state change is checked by student-authored domain rules, executed inside a database transaction, and written to an audit trail.
 
-- Separate student and teacher roles with role middleware and policies.
-- Subject creation, editing, and deletion for the owning teacher.
-- Student enrollment requests with duplicate, prerequisite, capacity, active-subject, and schedule checks.
-- Teacher approval or rejection of pending requests.
-- Student cancellation of pending requests and student/teacher drops of enrolled subjects.
-- Drop history that records the student, subject, actor, actor role, date, and optional reason.
-- Teacher dashboard roster, profile/password management, and account deactivation.
-- Teacher reports for enrollment versus capacity and date-filtered drops, with shared date filters and browser printing.
-- Academic terms managed by teachers; each subject offering is assigned to one term and displays whether enrollment is open.
-- Subject search by code, name, or description, with academic-term and availability filters.
-- Audit events for enrollment requests, decisions, cancellations, drops, and account deactivation.
+## Group members and roles
 
-The **Log** lists individual approval and drop events. **Reports** summarize enrolled seats against capacity and drops; the selected date range filters enrolled records by `enrolled_at` and drops by `dropped_at`.
+| Member | Role |
+|---|---|
+| ESCOTO, Michael Ray Angelo Atibula | _to be filled in by the group_ |
+| SABADO, Rainier Lloyd Javier | _to be filled in by the group_ |
+| SANCHEZ, Princes Dea Flores | _to be filled in by the group_ |
 
-## Requirements
+Per-member work is recorded in [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
 
-- PHP 8.3 or later and Composer.
-- MySQL or MariaDB.
-- Node.js and npm for compiling frontend assets.
-- Git.
+- **GitHub repository:** <https://github.com/reign-zu/EZ-Enrollment>
 
-## Local setup (Windows / Laragon)
+## Problem statement and objectives
 
-1. Clone the repository and enter the project folder:
+Manual enrollment is slow and error-prone: seats are oversold, prerequisites and schedule clashes go unnoticed, and nobody can say afterwards who approved or dropped a student. EZ Enroll aims to:
 
-   ```powershell
-   git clone https://github.com/reign-zu/EZ-Enroll-System.git
-   Set-Location EZ-Enroll-System
-   ```
+1. Let students request enrollment online, with eligibility checked automatically.
+2. Give teachers control over approval of requests for the subjects they own.
+3. Guarantee that seat counts, prerequisites, schedules, and state transitions can never be violated.
+4. Keep a history of approvals, drops, and account events, and provide two operational reports.
+5. Demonstrate encapsulation, inheritance, polymorphism, and abstraction in application-specific code (not just framework features).
 
-2. Install PHP dependencies and create the local environment file:
+Full scope and requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-   ```powershell
-   composer install
-   Copy-Item .env.example .env
-   ```
+## Features at a glance
 
-3. Create a MySQL/MariaDB database named `ez_enroll`. In `.env`, set `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=ez_enroll`, and your local database username and password. Generate the application key:
+| Module | What it does |
+|---|---|
+| **User Management** | Register as student or teacher, edit profile, change password, self-deactivate (inactive accounts cannot log in). |
+| **Master Data — Subjects** | Teachers create/read/update/delete their own subject offerings (code, name, units, capacity, day/time, term, active flag, description). Search and filter with pagination. |
+| **Master Data — Academic Terms** | Teachers create/read/update/delete terms (year, semester, date window, active flag). A term in use cannot be deleted. |
+| **Transactions — Enrollment** | request → pending → approved (*enrolled*) or *rejected* → *dropped*; students may cancel a pending request. |
+| **Business Rules** | Duplicate, active-subject, term-open, capacity, prerequisite, schedule-conflict, ownership, and valid state-transition checks. |
+| **Reports** | *Enrollment Per Subject* (enrolled vs. capacity) and *Drops by Date Range*, with date filters and a printable view. |
+| **Audit Trail / Log** | Audit records for requests, decisions, cancellations, drops, and deactivation; a role-scoped **Log** page shows approvals and drops. |
 
-   ```powershell
-   php artisan key:generate
-   ```
+Roles: **Student** and **Teacher**, enforced by `role` middleware and policies. There is no administrator role (see *Known limitations*).
 
-4. Create the tables and sample data, then build the frontend assets:
+## Technology
 
-   ```powershell
-   php artisan migrate --seed
-   npm install
-   npm run build
-   ```
+| Area | Used |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13, MVC + service and domain layers |
+| Database | MySQL / MariaDB (migrations and seeders) |
+| Frontend | Blade templates with a custom stylesheet (`public/css/ez-enroll-ui.css`); Tailwind CSS 4 and Vite are configured |
+| Security | Laravel authentication, `EnsureUserHasRole` middleware, `SubjectPolicy`, `EnrollmentPolicy` |
+| Testing | Pest 5 (feature tests of business rules) |
+| Dev environment | Laragon / Laravel Herd / XAMPP or equivalent |
 
-5. Start the development server:
+### Third-party packages (acknowledgement)
 
-   ```powershell
-   php artisan serve
-   ```
+Laravel Framework, Laravel Tinker, Tailwind CSS, Vite and `laravel-vite-plugin`, Pest and `pest-plugin-laravel`, Mockery, Faker, Laravel Pint, Laravel Pail, Laravel Boost, Laravel Pao, `nunomaduro/collision`, and `concurrently`. The authentication flow follows Laravel Breeze patterns (throttled `LoginRequest`). Exact versions are in `composer.json` and `package.json`.
 
-   Open the local URL printed by Artisan. With Laragon, you can instead start the project through Laragon after configuring its virtual host.
+## Installation
 
-Do not copy a real `.env` file into source control. The committed `.env.example` is a sanitized sample; put your local database credentials in `.env` only. Do not use the demonstration accounts outside a local development database.
+**Requirements:** PHP 8.3+, Composer, MySQL or MariaDB, Node.js + npm, Git.
 
-## Demonstration accounts
+```bash
+# 1. Get the code
+git clone https://github.com/reign-zu/EZ-Enrollment.git
+cd EZ-Enrollment
 
-The seeder creates sample accounts with the following local-only credentials:
+# 2. PHP dependencies and environment file
+composer install
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+php artisan key:generate
+```
+
+3. Create an empty database named `ez_enroll` in MySQL/MariaDB, then edit `.env`. `.env.example` defaults to SQLite, so change the database block:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ez_enroll
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+```bash
+# 4. Tables + sample data (seeders), then frontend assets
+php artisan migrate --seed
+npm install
+npm run build
+
+# 5. Run
+php artisan serve             # open the printed URL (usually http://127.0.0.1:8000)
+```
+
+With Laragon you can instead point a virtual host at the project's `public/` folder.
+
+Never commit a real `.env`. `.env.example` is the sanitized sample; keep real credentials in `.env` only.
+
+### Demonstration accounts (created by `EZEnrollSeeder`, local use only)
 
 | Role | Email | Password |
 |---|---|---|
 | Teacher | `teacher.one@example.test` | `password` |
+| Teacher | `teacher.two@example.test` | `password` |
 | Student | `student.one@example.test` | `password` |
+| Student | `student.two@example.test` | `password` |
+| Student | `student.three@example.test` | `password` |
 
-These are predictable seed credentials, not production credentials.
+Seed data also includes two academic terms (one open, one future), ten subjects with schedules and prerequisites (e.g. CS101 → CS102/CS201 → CS301), and sample enrollments in every status plus drop and audit records.
 
-## Tests
+## Running the tests
 
-Run the automated suite with:
-
-```powershell
+```bash
 php artisan test --compact
 ```
 
-The feature tests cover authentication and inactive accounts, role access, subject ownership, academic terms, subject search and filters, enrollment rules and state transitions, drops and audit records, reports, and account profile actions.
+The suite has 61 Pest tests covering authentication, role access, subject ownership, academic terms, search/filter/pagination, every enrollment rule and state transition, transaction rollback, drops, reports, and profile actions. The test plan, case list, and recorded results are in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
 
-## Project documentation
+## Where the OOP is
 
-- [Implementation summary](docs/IMPLEMENTATION_SUMMARY.md) — implemented workflows, architecture, OOP evidence, and remaining work.
-- [OOP mapping](docs/OOP_MAPPING.md) — exact classes and methods demonstrating the OOP principles.
-- [Class diagram](docs/CLASS_DIAGRAM.md) — implemented application classes and relationships.
-- [ERD](docs/ERD.md) — database entities and relationships.
-- [Editable draw.io ERD](docs/EZ-Enroll-ERD.drawio).
-- [Development log](docs/LOG.md) — chronological project changes.
+| Principle | Where |
+|---|---|
+| Encapsulation | `app/Domain/Enrollment/SeatCounter.php` — private state; `reserveSeat()` / `releaseSeat()` protect the seat invariant |
+| Inheritance | `EnrollmentRule` (abstract) → `ActiveSubjectRule`, `AcademicTermRule`, `CapacityRule`, `PrerequisiteRule`, `ScheduleConflictRule`, `DuplicateEnrollmentRule` |
+| Polymorphism | `EnrollmentService::request()` / `decide()` call `check()` on a list of different rule objects |
+| Abstraction | `EnrollmentRuleInterface` and the abstract `EnrollmentRule` |
 
-## Main technologies and third-party packages
+Exact files, methods, and a request trace (route → controller → service → model) are in [docs/OOP_MAPPING.md](docs/OOP_MAPPING.md).
 
-- PHP and Laravel for the application.
-- Blade for server-rendered pages.
-- Tailwind CSS and Vite are configured for frontend assets; most pages remain minimally styled.
-- Pest for automated tests.
-- Laravel Boost, Faker, Mockery, and Pint are development/testing tools.
+## Documentation index
 
-The dependency manifests, `composer.json` and `package.json`, are the complete source of dependency details. Any external libraries used in the submitted project should be acknowledged in the final report.
+| Document | Contents |
+|---|---|
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Introduction, problem statement, objectives, scope, functional and non-functional requirements |
+| [docs/CLASS_DIAGRAM.md](docs/CLASS_DIAGRAM.md) | Class diagram (attributes, methods, visibility, relationships) |
+| [docs/ERD.md](docs/ERD.md) | ERD with keys and cardinalities ([draw.io source](docs/EZ-Enroll-ERD.drawio)) |
+| [docs/OOP_MAPPING.md](docs/OOP_MAPPING.md) | The four OOP principles mapped to files, classes, methods; request trace |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Test plan, test cases, results |
+| [docs/USER_MANUAL.md](docs/USER_MANUAL.md) | Step-by-step guide for students and teachers |
+| [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) | Screenshot checklist for every module |
+| [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) | Individual contribution log with Git evidence |
+| [docs/IMPLEMENTATION_SUMMARY.md](docs/IMPLEMENTATION_SUMMARY.md) | Compliance checklist against the assignment, with honest gaps |
+| [docs/LOG.md](docs/LOG.md) | Chronological development log |
 
-## Current scope notes
+## Known limitations
 
-- Subject availability is based on the assigned term being active and today's date being within its inclusive start and end dates. Future offerings remain visible as “Not available yet.”
-- User profile editing and self-deactivation exist; there is no administrator interface for managing or reactivating accounts.
-- Report date filters apply to currently enrolled records by enrollment date and to drop records by drop date; the enrollment report is not an historical as-of snapshot.
-- Responsive layouts and the final submission materials (user manual, screenshots, test plan/results, and individual contribution records) still need completion.
+- No administrator role: accounts can be edited or deactivated only by their owner, and nobody can reactivate an account from the UI.
+- Subject prerequisites are loaded by the seeder; there is no screen to edit them.
+- The audit trail is recorded in `audit_logs`, but the UI only surfaces approvals and drops (the **Log** page); there is no general audit-log viewer.
+- Full CRUD screens exist for subjects and academic terms; enrollments follow a controlled workflow rather than generic CRUD, and users have self-service edit/deactivate rather than admin CRUD.
+- The enrollment report counts rows currently in the *enrolled* state filtered by `enrolled_at`; it is not a historical as-of snapshot.
+- `drop_requests` / `DropRequest` is a legacy table and model that the current workflow does not use.
+- `.env.example` still defaults to SQLite and `APP_NAME=Laravel`; switch to MySQL in your local `.env` as shown above.
 
-See the implementation summary for the current compliance status and recommended next steps.
+## Academic integrity
+
+This project is original group work; third-party libraries are acknowledged above. Any AI assistance used during development or documentation must be disclosed according to the instructor's policy, and each member must be able to explain and defend the code they own.

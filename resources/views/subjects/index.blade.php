@@ -11,7 +11,7 @@
 <body>
     <h1>Subject Management</h1>
 
-    <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+    <p><a class="btn btn-secondary btn-back" href="{{ route('dashboard') }}">Back to Dashboard</a></p>
 
     @if (session('success'))
         <p style="color: green;">
@@ -47,15 +47,15 @@
         @endif
 
         <button type="submit">Search / Filter</button>
-        <a href="{{ route('subjects.index') }}">Clear filters</a>
+        <a class="btn btn-secondary" href="{{ route('subjects.index') }}">Clear filters</a>
         @error('search')<p role="alert">{{ $message }}</p>@enderror
         @error('academic_term_id')<p role="alert">{{ $message }}</p>@enderror
         @error('availability')<p role="alert">{{ $message }}</p>@enderror
     </form>
 
     @if (auth()->user()->role === 'teacher')
-        <a href="{{ route('subjects.create') }}">Add New Subject</a>
-        | <a href="{{ route('academic-terms.index') }}">Manage Academic Terms</a>
+        <a class="btn btn-primary btn-add" href="{{ route('subjects.create') }}">Add New Subject</a>
+        <a class="btn btn-secondary" href="{{ route('academic-terms.index') }}">Manage Academic Terms</a>
     @endif
 
     @if (auth()->user()->role === 'teacher')

@@ -10,7 +10,7 @@
 
     <h1>Academic Term Details</h1>
 
-    <a href="{{ route('academic-terms.index') }}">Back to Academic Terms</a>
+    <a class="btn btn-secondary btn-back" href="{{ route('academic-terms.index') }}">Back to Academic Terms</a>
 
     <hr>
 
@@ -30,7 +30,7 @@
 
     <hr>
 
-    <a href="{{ route('academic-terms.edit', $academicTerm->id) }}">Edit Academic Term</a>
+    <a class="btn btn-secondary" href="{{ route('academic-terms.edit', $academicTerm->id) }}">Edit Academic Term</a>
 
 </body>
 </html>

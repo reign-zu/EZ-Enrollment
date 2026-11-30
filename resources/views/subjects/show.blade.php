@@ -17,7 +17,7 @@
 
     <p><strong>Description:</strong> {{ $subject->description }}</p>
 
-    <a href="{{ route('subjects.index') }}">Back to Subjects</a>
+    <a class="btn btn-secondary btn-back" href="{{ route('subjects.index') }}">Back to Subjects</a>
 
 </body>
 </html>

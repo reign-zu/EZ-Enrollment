@@ -19,10 +19,10 @@
             </style>
         @endif
     </head>
-    <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
-        <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 not-has-[nav]:hidden">
-            @if (Route::has('login'))
-                @auth
+    <body>
+        @if (Route::has('login'))
+            @auth
+                <header>
                     <nav class="flex flex-wrap items-center justify-between gap-4">
                         <a href="{{ route('dashboard') }}">EZ Enroll</a>
                         <div class="flex flex-wrap items-center justify-end gap-4">
@@ -42,8 +42,12 @@
                             @endif
                         </div>
                     </nav>
-                @else
+                </header>
+            @else
+                <main class="home-hero">
                     <h1>EZ Enroll</h1>
+                    <p class="lead">Browse subjects, request enrollment, and keep track of your classes in one place.</p>
+
                     <nav class="flex flex-wrap items-center justify-start gap-4">
                         <a
                             href="{{ route('login') }}"
@@ -60,21 +64,36 @@
                             </a>
                         @endif
                     </nav>
-                @endauth
-            @endif
-        </header>
+
+                    <ul class="home-features">
+                        <li>
+                            <h3>For students</h3>
+                            <p>Browse available subjects and send enrollment requests.</p>
+                        </li>
+                        <li>
+                            <h3>For teachers</h3>
+                            <p>Review requests, manage your subjects, and record drops.</p>
+                        </li>
+                        <li>
+                            <h3>Clear records</h3>
+                            <p>Every approval and drop is logged and available in reports.</p>
+                        </li>
+                    </ul>
+                </main>
+            @endauth
+        @endif
         @if (auth()->check() && auth()->user()->role === 'student' && isset($enrolledSubjects))
             <main>
                 <h1>Student Dashboard</h1>
                 <h2>Enrolled Subjects</h2>
 
                 @forelse ($enrolledSubjects as $enrollment)
-                    <p>{{ $enrollment->subject->subject_code }} — {{ $enrollment->subject->subject_name }}</p>
+                    <p class="subject-item">{{ $enrollment->subject->subject_code }} — {{ $enrollment->subject->subject_name }}</p>
                 @empty
                     <p>You are not enrolled in any subjects yet.</p>
                 @endforelse
 
-                <p><a href="{{ route('subjects.index') }}">Browse or drop subjects</a></p>
+                <p><a class="btn btn-primary" href="{{ route('subjects.index') }}">Browse or drop subjects</a></p>
             </main>
         @elseif (auth()->check() && auth()->user()->role === 'teacher' && isset($managedEnrollments))
             <main>
@@ -128,12 +147,6 @@
                     </tbody>
                 </table>
             </main>
-        @endif
-        <div class="flex items-center justify-center w-full transition-opacity opacity-100 duration-750 lg:grow starting:opacity-0">
-        </div>
-
-        @if (Route::has('login'))
-            <div class="h-14.5 hidden lg:block"></div>
         @endif
     </body>
 </html>
