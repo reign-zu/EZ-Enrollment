@@ -6,36 +6,37 @@
 
 ## 1. Introduction
 
-EZ Enroll is a Laravel web application for subject enrollment at a college or university. Students register, browse the subjects offered in an academic term, and request enrollment. Teachers decide those requests for the subjects they own, manage their offerings and terms, drop students when necessary, and run reports. The system's business focus (from the approved topic list) is **registration and prerequisites**.
+EZ Enroll is a student enrollment system developed as the final project for 
+CS06 Object-Oriented Programming. It allows students to browse available 
+subjects, submit enrollment requests, and drop subjects online, while 
+teachers can manage their subjects and approve or reject requests. The 
+system also records enrollment decisions and drops so that both students 
+and teachers can review relevant activity.
 
 ## 2. Problem statement
 
-When enrollment is handled by paper forms or ad-hoc spreadsheets:
-
-- more students are accepted than a subject has seats for;
-- prerequisites and schedule conflicts are discovered after the fact;
-- it is unclear who approved or dropped a student, and when;
-- teachers cannot quickly see enrollment against capacity.
-
-The system must enforce these rules automatically and leave a verifiable history.
+When enrollment requests, approvals, and subject drops are handled in 
+person at the administration building, students often struggle to track the 
+status of their requests, and the process is tedious. EZ Enroll addresses 
+this problem by bringing subject selection, enrollment decisions, and drop 
+history into one application, with built-in rules that help prevent invalid 
+enrollment actions.
 
 ## 3. Objectives
 
-1. Provide role-based online enrollment for students and teachers.
-2. Enforce eligibility rules (term open, subject active, capacity, prerequisites, schedule, no duplicates) before a request is accepted and again when it is approved.
-3. Make every enrollment state change valid, atomic, and traceable.
-4. Provide master-data maintenance for subjects and academic terms, with search, filtering, and pagination.
-5. Provide two operational reports with date filters and a printable view.
-6. Apply encapsulation, inheritance, polymorphism, and abstraction in student-authored domain code, with automated tests of the business rules.
+We set out to help the in-person enrollment process with a single online 
+system where students can enroll and drop subjects, teachers can make 
+decisions. Every action is recorded such as approvals and drops, provide 
+reports on current subject enrollment and dated drops, and demonstrate 
+object-oriented programming through application-specific classes and logic.
 
 ## 4. Scope
 
 ### In scope
 
 - Registration, login, logout, profile editing, password change, self-deactivation (student and teacher).
-- Subject offerings and academic terms (CRUD by teachers; subject ownership enforced).
+- Subject offerings and academic terms.
 - Enrollment transaction: request, cancel (pending), approve/reject, drop (by student or by owning teacher).
-- Eligibility rules and seat management.
 - Student and teacher dashboards; role-scoped Log; teacher reports.
 - Audit records of important events.
 - Seeders with sample data; Pest feature tests.
