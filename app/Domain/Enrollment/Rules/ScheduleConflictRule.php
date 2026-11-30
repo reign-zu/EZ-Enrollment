@@ -11,7 +11,7 @@ use App\Models\User;
 
 class ScheduleConflictRule extends EnrollmentRule
 {
-    public function check(User $student, Subject $subject): void
+    protected function checkRule(User $student, Subject $subject): void
     {
         if (! $subject->schedule_day || ! $subject->start_time || ! $subject->end_time) {
             return;

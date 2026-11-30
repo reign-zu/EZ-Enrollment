@@ -22,6 +22,7 @@ class Subject extends Model
         'start_time',
         'end_time',
         'teacher_id',
+        'academic_term_id',
         'is_active',
     ];
 
@@ -37,6 +38,11 @@ class Subject extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(User::class, 'teacher_id');
+    }
+
+    public function academicTerm(): BelongsTo
+    {
+        return $this->belongsTo(AcademicTerm::class);
     }
 
     public function enrollments(): HasMany

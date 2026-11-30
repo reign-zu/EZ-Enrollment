@@ -11,7 +11,7 @@ use App\Models\User;
 
 class PrerequisiteRule extends EnrollmentRule
 {
-    public function check(User $student, Subject $subject): void
+    protected function checkRule(User $student, Subject $subject): void
     {
         $prerequisiteIds = $subject->prerequisites()->pluck('subjects.id');
 

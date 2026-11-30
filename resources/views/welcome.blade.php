@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="{{ asset('css/ez-enroll-ui.css') }}">
 
         <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
         <title>EZ Enroll</title>
@@ -35,6 +36,7 @@
                                 <a href="{{ route('drop-logs.index') }}">Log</a>
                             @elseif (auth()->user()->role === 'teacher')
                                 <a href="{{ route('teacher.enrollments.pending') }}">Pending requests</a>
+                                <a href="{{ route('academic-terms.index') }}">Academic Terms</a>
                                 <a href="{{ route('reports.index') }}">Reports</a>
                                 <a href="{{ route('drop-logs.index') }}">Log</a>
                             @endif

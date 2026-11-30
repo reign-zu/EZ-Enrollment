@@ -11,10 +11,12 @@ EZ Enroll is a Laravel student-enrollment system for the CS06 OOP Final Project,
 - Student cancellation of pending requests and student/teacher drops of enrolled subjects.
 - Drop history that records the student, subject, actor, actor role, date, and optional reason.
 - Teacher dashboard roster, profile/password management, and account deactivation.
-- Teacher reports for current enrollment versus capacity and date-filtered drops, with browser printing.
+- Teacher reports for enrollment versus capacity and date-filtered drops, with shared date filters and browser printing.
+- Academic terms managed by teachers; each subject offering is assigned to one term and displays whether enrollment is open.
+- Subject search by code, name, or description, with academic-term and availability filters.
 - Audit events for enrollment requests, decisions, cancellations, drops, and account deactivation.
 
-The **Log** lists individual approval and drop events. **Reports** summarize current seat occupancy or filter drop history by date.
+The **Log** lists individual approval and drop events. **Reports** summarize enrolled seats against capacity and drops; the selected date range filters enrolled records by `enrolled_at` and drops by `dropped_at`.
 
 ## Requirements
 
@@ -82,7 +84,7 @@ Run the automated suite with:
 php artisan test --compact
 ```
 
-The feature tests cover authentication and inactive accounts, role access, subject ownership, enrollment rules and state transitions, drops and audit records, reports, and account profile actions. The latest recorded run passed **52 tests and 334 assertions**.
+The feature tests cover authentication and inactive accounts, role access, subject ownership, academic terms, subject search and filters, enrollment rules and state transitions, drops and audit records, reports, and account profile actions.
 
 ## Project documentation
 
@@ -105,10 +107,9 @@ The dependency manifests, `composer.json` and `package.json`, are the complete s
 
 ## Current scope notes
 
-- Subject browsing currently has pagination but not a subject search control.
+- Subject availability is based on the assigned term being active and today's date being within its inclusive start and end dates. Future offerings remain visible as “Not available yet.”
 - User profile editing and self-deactivation exist; there is no administrator interface for managing or reactivating accounts.
-- Subject forms currently expose only basic subject fields; capacity and schedule management should be completed before claiming full master-data coverage.
-- Enrollment-versus-capacity is a current snapshot; the drops report has the date-range filter.
+- Report date filters apply to currently enrolled records by enrollment date and to drop records by drop date; the enrollment report is not an historical as-of snapshot.
 - Responsive layouts and the final submission materials (user manual, screenshots, test plan/results, and individual contribution records) still need completion.
 
 See the implementation summary for the current compliance status and recommended next steps.

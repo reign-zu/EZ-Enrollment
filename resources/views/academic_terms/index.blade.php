@@ -1,68 +1,69 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <title>Academic Terms</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ asset('css/ez-enroll-ui.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>EZ Enroll | Academic Terms</title>
 </head>
 <body>
+    <main>
+        <h1>Academic Terms</h1>
+        <p><a href="{{ route('dashboard') }}">Back to Dashboard</a></p>
+        <p><a href="{{ route('subjects.index') }}">Back to Subjects</a></p>
+        <p><a href="{{ route('academic-terms.create') }}">Add Academic Term</a></p>
 
-    <h1>Academic Terms</h1>
+        @if (session('success'))
+            <p role="status">{{ session('success') }}</p>
+        @endif
+        @if (session('error'))
+            <p role="alert">{{ session('error') }}</p>
+        @endif
 
-    <a href="{{ route('academic-terms.create') }}">Add Academic Term</a>
-
-    @if (session('success'))
-        <p style="color: green;">
-            {{ session('success') }}
-        </p>
-    @endif
-
-    @if ($academicTerms->count() > 0)
-        <table border="1" cellpadding="10">
-            <thead>
-                <tr>
-                    <th>Academic Year</th>
-                    <th>Semester</th>
-                    <th>Start Date</th>
-                    <th>End Date</th>
-                    <th>Active</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @foreach ($academicTerms as $academicTerm)
+        @if ($academicTerms->isEmpty())
+            <p>No academic terms have been created.</p>
+        @else
+            <table border="1" cellpadding="8">
+                <thead>
                     <tr>
-                        <td>{{ $academicTerm->academic_year }}</td>
-                        <td>{{ $academicTerm->semester }}</td>
-                        <td>{{ $academicTerm->start_date->format('Y-m-d') }}</td>
-                        <td>{{ $academicTerm->end_date->format('Y-m-d') }}</td>
-                        <td>{{ $academicTerm->is_active ? 'Yes' : 'No' }}</td>
-                        <td>
-                            <a href="{{ route('academic-terms.show', $academicTerm->id) }}">View</a>
-                            |
-                            <a href="{{ route('academic-terms.edit', $academicTerm->id) }}">Edit</a>
-                            |
-                            <form action="{{ route('academic-terms.destroy', $academicTerm->id) }}"
-                                  method="POST"
-                                  style="display: inline;">
-                                @csrf
-                                @method('DELETE')
-
-                                <button type="submit"
-                                        onclick="return confirm('Are you sure you want to delete this academic term?')">
-                                    Delete
-                                </button>
-                            </form>
-                        </td>
+                        <th>Academic Year</th>
+                        <th>Semester</th>
+                        <th>Enrollment Dates</th>
+                        <th>Status</th>
+                        <th>Assigned Subjects</th>
+                        <th>Actions</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
-
-        {{ $academicTerms->links() }}
-    @else
-        <p>No academic terms found.</p>
-    @endif
-
+                </thead>
+                <tbody>
+                    @foreach ($academicTerms as $term)
+                        <tr>
+                            <td>{{ $term->academic_year }}</td>
+                            <td>{{ $term->semester }}</td>
+                            <td>{{ $term->start_date->format('M d, Y') }} – {{ $term->end_date->format('M d, Y') }}</td>
+                            <td>
+                                @if ($term->isEnrollmentOpen())
+                                    Open for enrollment
+                                @else
+                                    {{ $term->enrollmentAvailabilityMessage() }}
+                                @endif
+                            </td>
+                            <td>{{ $term->subjects_count }}</td>
+                            <td>
+                                <a href="{{ route('academic-terms.edit', $term) }}">Edit</a>
+                                <form action="{{ route('academic-terms.destroy', $term) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this academic term?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            {{ $academicTerms->links() }}
+        @endif
+    </main>
 </body>
 </html>

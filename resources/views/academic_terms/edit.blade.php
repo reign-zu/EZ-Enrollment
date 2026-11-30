@@ -1,61 +1,51 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <title>Edit Academic Term</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ asset('css/ez-enroll-ui.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <title>EZ Enroll | Edit Academic Term</title>
 </head>
 <body>
-
-    <h1>Edit Academic Term</h1>
-
-    <a href="{{ route('academic-terms.index') }}">Back to Academic Terms</a>
-
-    @if ($errors->any())
-        <div style="color: red;">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <form action="{{ route('academic-terms.update', $academicTerm->id) }}" method="POST">
-        @csrf
-        @method('PUT')
-
-        <label>Academic Year:</label><br>
-        <input type="text" name="academic_year"
-               value="{{ old('academic_year', $academicTerm->academic_year) }}" required>
-        <br><br>
-
-        <label>Semester:</label><br>
-        <select name="semester" required>
-            <option value="1st Semester" {{ old('semester', $academicTerm->semester) == '1st Semester' ? 'selected' : '' }}>1st Semester</option>
-            <option value="2nd Semester" {{ old('semester', $academicTerm->semester) == '2nd Semester' ? 'selected' : '' }}>2nd Semester</option>
-            <option value="Summer" {{ old('semester', $academicTerm->semester) == 'Summer' ? 'selected' : '' }}>Summer</option>
-        </select>
-        <br><br>
-
-        <label>Start Date:</label><br>
-        <input type="date" name="start_date"
-               value="{{ old('start_date', $academicTerm->start_date->format('Y-m-d')) }}" required>
-        <br><br>
-
-        <label>End Date:</label><br>
-        <input type="date" name="end_date"
-               value="{{ old('end_date', $academicTerm->end_date->format('Y-m-d')) }}" required>
-        <br><br>
-
-        <label>
-            <input type="checkbox" name="is_active" value="1"
-                {{ old('is_active', $academicTerm->is_active) ? 'checked' : '' }}>
-            Set as Active Academic Term
-        </label>
-        <br><br>
-
-        <button type="submit">Update Academic Term</button>
-    </form>
-
+    <main>
+        <h1>Edit Academic Term</h1>
+        <p><a href="{{ route('academic-terms.index') }}">Back to Academic Terms</a></p>
+        @if ($errors->any())
+            <div role="alert">
+                <strong>Please correct the following:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+        <form action="{{ route('academic-terms.update', $academicTerm) }}" method="POST">
+            @csrf
+            @method('PUT')
+            <div>
+                <label for="academic_year">Academic Year</label>
+                <input id="academic_year" name="academic_year" type="text" maxlength="20" value="{{ old('academic_year', $academicTerm->academic_year) }}" required>
+            </div>
+            <div>
+                <label for="semester">Semester</label>
+                <input id="semester" name="semester" type="text" maxlength="50" value="{{ old('semester', $academicTerm->semester) }}" required>
+            </div>
+            <div>
+                <label for="start_date">Enrollment Opens</label>
+                <input id="start_date" name="start_date" type="date" value="{{ old('start_date', $academicTerm->start_date->toDateString()) }}" required>
+            </div>
+            <div>
+                <label for="end_date">Enrollment Closes</label>
+                <input id="end_date" name="end_date" type="date" value="{{ old('end_date', $academicTerm->end_date->toDateString()) }}" required>
+            </div>
+            <div>
+                <label><input name="is_active" type="checkbox" value="1" @checked(old('is_active', $academicTerm->is_active))> Active term</label>
+            </div>
+            <button type="submit">Save Changes</button>
+        </form>
+    </main>
 </body>
 </html>

@@ -11,7 +11,7 @@ use App\Models\User;
 
 class CapacityRule extends EnrollmentRule
 {
-    public function check(User $student, Subject $subject): void
+    protected function checkRule(User $student, Subject $subject): void
     {
         $enrolledCount = Enrollment::query()
             ->where('subject_id', $subject->id)

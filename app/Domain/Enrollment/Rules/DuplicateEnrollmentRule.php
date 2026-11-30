@@ -11,7 +11,7 @@ use App\Models\User;
 
 class DuplicateEnrollmentRule extends EnrollmentRule
 {
-    public function check(User $student, Subject $subject): void
+    protected function checkRule(User $student, Subject $subject): void
     {
         $hasExistingEnrollment = Enrollment::query()
             ->where('student_id', $student->id)

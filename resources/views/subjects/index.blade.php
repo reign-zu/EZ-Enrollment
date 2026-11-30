@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ asset('css/ez-enroll-ui.css') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>EZ Enroll | Subject Management</title>
 </head>
@@ -19,11 +20,42 @@
     @endif
 
     @if (session('error'))
-        <p>{{ session('error') }}</p>
+        <p role="alert">{{ session('error') }}</p>
     @endif
+
+    <form method="GET" action="{{ route('subjects.index') }}">
+        <label for="search">Search subjects</label>
+        <input id="search" name="search" type="search" value="{{ $filters['search'] ?? '' }}" placeholder="Code, name, or description">
+
+        <label for="academic_term_id">Academic term</label>
+        <select id="academic_term_id" name="academic_term_id">
+            <option value="">All terms</option>
+            @foreach ($terms as $term)
+                <option value="{{ $term->id }}" @selected(($filters['academic_term_id'] ?? '') == $term->id)>
+                    {{ $term->academic_year }} — {{ $term->semester }}
+                </option>
+            @endforeach
+        </select>
+
+        @if (auth()->user()->role === 'student')
+            <label for="availability">Availability</label>
+            <select id="availability" name="availability">
+                <option value="">All availability</option>
+                <option value="available" @selected(($filters['availability'] ?? '') === 'available')>Available now</option>
+                <option value="not_available" @selected(($filters['availability'] ?? '') === 'not_available')>Not available yet</option>
+            </select>
+        @endif
+
+        <button type="submit">Search / Filter</button>
+        <a href="{{ route('subjects.index') }}">Clear filters</a>
+        @error('search')<p role="alert">{{ $message }}</p>@enderror
+        @error('academic_term_id')<p role="alert">{{ $message }}</p>@enderror
+        @error('availability')<p role="alert">{{ $message }}</p>@enderror
+    </form>
 
     @if (auth()->user()->role === 'teacher')
         <a href="{{ route('subjects.create') }}">Add New Subject</a>
+        | <a href="{{ route('academic-terms.index') }}">Manage Academic Terms</a>
     @endif
 
     @if (auth()->user()->role === 'teacher')

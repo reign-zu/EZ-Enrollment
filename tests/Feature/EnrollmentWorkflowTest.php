@@ -1,7 +1,9 @@
 <?php
 
 use App\Domain\Enrollment\EnrollmentException;
+use App\Domain\Enrollment\Rules\CapacityRule;
 use App\Enums\EnrollmentStatus;
+use App\Models\AcademicTerm;
 use App\Models\AuditLog;
 use App\Models\Enrollment;
 use App\Models\Subject;
@@ -13,6 +15,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    $this->academicTerm = AcademicTerm::create([
+        'academic_year' => '2026-2027',
+        'semester' => 'Active Test Term',
+        'start_date' => today()->subDay(),
+        'end_date' => today()->addDay(),
+        'is_active' => true,
+    ]);
     $this->teacher = User::factory()->create(['role' => 'teacher']);
     $this->student = User::factory()->create([
         'role' => 'student',
@@ -26,8 +35,14 @@ beforeEach(function () {
         'start_time' => '08:00:00',
         'end_time' => '10:00:00',
         'teacher_id' => $this->teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
+});
+
+test('enrollment rule inheritance enforces a shared student-role precondition', function () {
+    expect(fn () => (new CapacityRule)->check($this->teacher, $this->subject))
+        ->toThrow(EnrollmentException::class, 'Only students can be checked for enrollment eligibility.');
 });
 
 test('student dashboard lists enrolled subjects and excludes pending requests', function () {
@@ -105,7 +120,7 @@ test('teacher dashboard lists enrolled students in owned subjects with drop acti
         ->assertDontSee('Other Student');
 });
 
-test('students can request enrollment without a term and duplicate requests are rejected', function () {
+test('students can request enrollment during an open term and duplicate requests are rejected', function () {
     $this->actingAs($this->student)
         ->from(route('subjects.index'))
         ->post(route('enrollments.store', $this->subject))
@@ -129,6 +144,37 @@ test('students can request enrollment without a term and duplicate requests are 
         ->assertSessionHas('error');
 
     $this->assertDatabaseCount('enrollments', 1);
+});
+
+test('students cannot request a subject assigned to a future or inactive term', function () {
+    $futureTerm = AcademicTerm::create([
+        'academic_year' => '2026-2027',
+        'semester' => 'Future Test Term',
+        'start_date' => today()->addDay(),
+        'end_date' => today()->addMonths(3),
+        'is_active' => true,
+    ]);
+    $this->subject->update(['academic_term_id' => $futureTerm->id]);
+
+    $this->actingAs($this->student)
+        ->from(route('subjects.index'))
+        ->post(route('enrollments.store', $this->subject))
+        ->assertRedirect(route('subjects.index'))
+        ->assertSessionHas('error', 'Enrollment for this subject is not currently open.');
+
+    $this->assertDatabaseCount('enrollments', 0);
+
+    $futureTerm->update([
+        'start_date' => today()->subDay(),
+        'end_date' => today()->addDay(),
+        'is_active' => false,
+    ]);
+
+    $this->actingAs($this->student)
+        ->from(route('subjects.index'))
+        ->post(route('enrollments.store', $this->subject))
+        ->assertRedirect(route('subjects.index'))
+        ->assertSessionHas('error', 'Enrollment for this subject is not currently open.');
 });
 
 test('full and inactive subjects cannot be requested', function () {
@@ -160,6 +206,7 @@ test('students cannot request an active subject without a teacher owner', functi
     $unassignedSubject = Subject::create([
         'subject_code' => 'CS102',
         'subject_name' => 'Unassigned Programming',
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
 
@@ -177,6 +224,7 @@ test('students cannot request subjects before completing prerequisites', functio
         'subject_code' => 'CS100',
         'subject_name' => 'Fundamentals',
         'teacher_id' => $this->teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     $this->subject->prerequisites()->attach($prerequisite->id);
@@ -195,12 +243,14 @@ test('all prerequisites must be completed before enrollment is allowed', functio
         'subject_code' => 'CS100',
         'subject_name' => 'Fundamentals',
         'teacher_id' => $this->teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     $secondPrerequisite = Subject::create([
         'subject_code' => 'MATH100',
         'subject_name' => 'Mathematics',
         'teacher_id' => $this->teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     $this->subject->prerequisites()->attach([$firstPrerequisite->id, $secondPrerequisite->id]);
@@ -227,6 +277,7 @@ test('schedule conflicts block enrollment requests', function () {
         'start_time' => '09:00:00',
         'end_time' => '11:00:00',
         'teacher_id' => $this->teacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     Enrollment::create([
@@ -470,6 +521,7 @@ test('teachers cannot drop an enrollment from another teachers subject', functio
         'subject_code' => 'CS102',
         'subject_name' => 'Other Programming',
         'teacher_id' => $anotherTeacher->id,
+        'academic_term_id' => $this->academicTerm->id,
         'is_active' => true,
     ]);
     $enrollment = Enrollment::create([

@@ -13,9 +13,15 @@ classDiagram
     }
     class Subject {
         +teacher() BelongsTo
+        +academicTerm() BelongsTo
         +enrollments() HasMany
         +prerequisites() BelongsToMany
         +requiredFor() BelongsToMany
+    }
+    class AcademicTerm {
+        +subjects() HasMany
+        +isEnrollmentOpen() bool
+        +enrollmentAvailabilityMessage() ?string
     }
     class Enrollment {
         +status EnrollmentStatus
@@ -65,6 +71,8 @@ classDiagram
         +check(student, subject) void
     }
     class EnrollmentRule {
+        +check(student, subject) void
+        #checkRule(student, subject) void
         <<abstract>>
     }
     class ActiveSubjectRule
@@ -72,6 +80,7 @@ classDiagram
     class DuplicateEnrollmentRule
     class PrerequisiteRule
     class ScheduleConflictRule
+    class AcademicTermRule
     class SeatCounter {
         -capacity int
         -occupiedSeats int
@@ -115,6 +124,7 @@ classDiagram
     User "0..1" --> "0..*" Enrollment : decides
     Subject "1" --> "0..*" Enrollment : receives
     Subject "0..*" --> "0..*" Subject : prerequisite relationship
+    AcademicTerm "1" --> "0..*" Subject : offers
     Enrollment "1" --> "0..1" DropLog : completed drop
     User "1" --> "0..*" DropLog : dropped student
     User "0..1" --> "0..*" DropLog : drop actor
@@ -131,6 +141,7 @@ classDiagram
     EnrollmentRule <|-- DuplicateEnrollmentRule
     EnrollmentRule <|-- PrerequisiteRule
     EnrollmentRule <|-- ScheduleConflictRule
+    EnrollmentRule <|-- AcademicTermRule
     EnrollmentService ..> EnrollmentRuleInterface : checks rules
     DashboardController ..> Enrollment : lists enrolled students
     DropLogController ..> DropLog : displays history

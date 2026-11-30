@@ -24,6 +24,15 @@ erDiagram
         time start_time
         time end_time
         bigint teacher_id FK
+        bigint academic_term_id FK
+        boolean is_active
+    }
+    ACADEMIC_TERMS {
+        bigint id PK
+        string academic_year
+        string semester
+        date start_date
+        date end_date
         boolean is_active
     }
     SUBJECT_PREREQUISITES {
@@ -72,6 +81,7 @@ erDiagram
     }
 
     USERS o|--o{ SUBJECTS : teaches
+    ACADEMIC_TERMS ||--o{ SUBJECTS : offers
     USERS ||--o{ ENROLLMENTS : requests
     USERS o|--o{ ENROLLMENTS : decides
     SUBJECTS ||--o{ ENROLLMENTS : receives
@@ -88,3 +98,5 @@ erDiagram
 ```
 
 The prerequisite join table uses `(subject_id, prerequisite_id)` as a composite primary key. One enrollment can have at most one completed-drop log; deleting its related enrollment is restricted so the history is retained. `drop_logs.dropped_by` identifies the actor (student or teacher), while `dropped_by_role` records that actor's role.
+
+Each subject offering has an optional academic-term foreign key for compatibility with legacy rows; newly created subject offerings require a term. A term can be assigned to many subjects. Its active state and inclusive start/end dates determine whether enrollment is open.
