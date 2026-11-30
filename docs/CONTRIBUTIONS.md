@@ -1,62 +1,73 @@
 # Individual Contribution Log
 
-The assignment grades **Individual contribution (Git evidence)** out of 10 points and requires that "all students must make meaningful, verifiable contributions recorded in Git history." This log has two parts: (1) what the Git history of <https://github.com/reign-zu/EZ-Enrollment> currently shows, generated from `git log`, and (2) a table each member completes with the work they personally did and can explain.
+The assignment grades **Individual contribution (Git evidence)** out of 10 points and requires that "all students must make meaningful, verifiable contributions recorded in Git history." This log is based on the branches and commits of <https://github.com/reign-zu/EZ-Enrollment> as of 2026-11-30, and it is generated from `git log`, not from memory. The "who is this?" column is for the group to confirm; Git only records the commit author name.
 
-## 1. What Git currently shows (as of 2026-11-30)
+## 1. Branch summary
 
-| Author (as recorded in Git) | Commits | Where |
+| Branch | Named after | Commit author(s) | Commits not in `main` | State |
+|---|---|---|---|---|
+| `main` | — | `reign-zu` (10 commits; `REIGN` on the two GitHub merge commits) | — | Current submission code |
+| `rainier` | Rainier Lloyd Javier **Sabado** | `reign-zu` | 0 (fully merged; PR #1 came from this branch) | Contains the main body of work |
+| `mike` | Michael Ray Angelo **Escoto** | none of its own | 0 | Points at commit `90ed2b0` (the early README commit). **No work of its own.** |
+| `dea` | Princes **Dea** Flores Sanchez | `Dea` (1 commit) | 1 (`8b92f65`) | **Not merged** into `main` |
+
+Branch names are the group's convention; Git itself does not tie a branch to a person. All work on `rainier` and `main` was committed under the GitHub account **`reign-zu`**. If that account is Rainier's, the table in section 2 is his work; if it is shared or belongs to someone else, the group should say so here.
+
+## 2. Commits by branch
+
+### `rainier` / `main` (author `reign-zu`)
+
+| Date | Commit | What it added |
 |---|---|---|
-| `reign-zu` (also appears as `REIGN` on GitHub merge commits) | 10 on `main` | `main` |
-| `Dea` | 1 | branch `dea` — **not merged into `main`** |
-| (no commits attributed to a third member) | 0 | branches `mike` and `rainier` exist but contain only commits authored by `reign-zu` |
+| 2026-11-27 | `f42dd8d` | Initial Laravel project: 11 migrations, six models, controllers, 10 views, storage skeleton (89 files) |
+| 2026-11-27 | `90ed2b0` | `README.md` |
+| 2026-11-27 | `6f140cb` | Blade view changes and `resources/css` / `resources/js` (15 files) |
+| 2026-11-27 | `6b2214d` | Enrollment domain (`app/Domain`), services, policies, role middleware, controllers, further migrations, feature tests, `docs/changes/*` (134 files) |
+| 2026-11-27 | `c032772`, `fb11038`, `6ff5b80` | Merge of `main` into `rainier`; PR #1 merged to `main` |
+| 2026-11-30 | `6720dc5` | Academic terms rule and controller, subject search/filters, report date filters, `AcademicTermRule`, updated tests (38 files) |
+| 2026-11-30 | `c6ab9cd` | UI: `public/css/ez-enroll-ui.css` and 16 Blade views |
+| 2026-11-30 | `c205b1e` | PR #2 merge |
 
-Commit history on `main`:
+### `dea` (author `Dea`, unmerged)
 
-| Date | Commit | Author | Summary |
-|---|---|---|---|
-| 2026-11-27 | `f42dd8d` | reign-zu | Initial commit (Laravel project, migrations, models, tests) |
-| 2026-11-27 | `90ed2b0` | reign-zu | Added README |
-| 2026-11-27 | `6f140cb` | reign-zu | Added changes in resources (views) |
-| 2026-11-27 | `6b2214d` | reign-zu | Added domain, services, policies, tests, docs (no UI yet) |
-| 2026-11-27 | `fb11038` / `6ff5b80` | reign-zu / REIGN | Merge of `rainier` into `main` (PR #1) |
-| 2026-11-30 | `6720dc5` | reign-zu | More feature implementation (academic terms, search, report filters, docs) |
-| 2026-11-30 | `c6ab9cd` | reign-zu | Added UI (stylesheet and views) and fixes |
-| 2026-11-30 | `c205b1e` | REIGN | Merge of PR #2 |
-| 2026-11-29 | `8b92f65` | Dea | "Update enrollment system" — on branch `dea`: registration changes (`AuthController`), migration adding student details to `users`, and a Blade UI pass over the views; **unmerged** |
-
-**Important:** Section 11 of the assignment says individual grades depend on Git evidence, and section 12 expects each student to be prepared for defense. As of this log, the history is dominated by a single account, and two of the three members have little or no attributable Git work on `main`. Members should (a) commit their own work under their own GitHub identity (`git config user.name` / `user.email` set to their own account), (b) merge or open pull requests for existing branches, and (c) avoid committing on behalf of someone else. Do not rewrite or relabel history to change attribution — the log must stay truthful.
-
-## 2. Member contribution table (complete this)
-
-Fill in only what each member actually did. Link commits, pull requests, or files so a reader can verify it.
-
-### ESCOTO, Michael Ray Angelo Atibula
-
-| Area | What I did | Commits / PRs / files | Can explain? |
-|---|---|---|---|
-| _e.g. module, class, test, doc_ | | | |
-
-### SABADO, Rainier Lloyd Javier
-
-| Area | What I did | Commits / PRs / files | Can explain? |
-|---|---|---|---|
-| | | | |
-
-### SANCHEZ, Princes Dea Flores
-
-| Area | What I did | Commits / PRs / files | Can explain? |
-|---|---|---|---|
-| _e.g. branch `dea`, commit `8b92f65`_ | | | |
-
-## 3. Suggested ownership for the defense
-
-The defense lets each member answer independently on: class vs. object, encapsulation, inheritance, polymorphism, abstraction/interfaces, request tracing, and validation/authorization. A split that also produces clean Git history:
-
-| Area | Files | Possible owner |
+| Date | Commit | What it added |
 |---|---|---|
-| Domain rules and OOP (encapsulation, inheritance, polymorphism, abstraction) | `app/Domain/**`, `app/Services/EnrollmentService.php` | _member 1_ |
-| Transactions, drops, audit, reports | `app/Services/DropService.php`, `ReportService.php`, `AuditLog`, `DropLog`, reports views | _member 2_ |
-| Master data, authentication, authorization, UI | `SubjectController`, `AcademicTermController`, `AuthController`, policies, middleware, `resources/views/**`, `public/css/**` | _member 3_ |
-| Tests and documentation | `tests/**`, `docs/**`, `README.md` | shared |
+| 2026-11-29 | `8b92f65` "Update enrollment system" | `AuthController` registration changes (+74 lines); migration `2026_11_29_135720_add_student_details_to_users_table.php`; Tailwind-based Blade pages for terms, auth, log, pending requests, profile, reports, subjects, and the welcome page (19 files, 4,806 insertions) |
 
-This is a suggestion only; assign real owners by who actually did the work, and have each member make their own commits for it.
+This commit branches from `90ed2b0`, so it does not include the services, domain rules, or tests on `main`. Its migration and views are **not present in `main`**, so the running application does not use them.
+
+### `mike`
+
+No commits of its own.
+
+## 3. Assessment
+
+- **Evidence is uneven.** One account carries virtually all of `main`; one member has a single unmerged commit; one has none. Under Sections 10–12 of the assignment (individual grade partly from Git evidence), this is the largest risk to the group.
+- **Nothing here should be altered after the fact.** Do not rewrite history, re-author commits, or commit under another person's identity. Fix it going forward.
+
+### Recommended next steps
+
+1. Escoto: set your own `git config user.name` / `user.email`, then do real work on `mike` (see section 5) and commit it under your own identity.
+2. Sanchez: rebase or merge `dea` onto current `main`, resolve conflicts, and open a pull request, or tell the group which parts of that commit should be kept. Confirm whether its migration and registration changes are wanted; they currently diverge from `main`.
+3. Whoever uses `reign-zu`: say in section 4 which member that account belongs to.
+4. Each member makes pull requests for remaining work (screenshots, test results, docs, UI fixes) so authorship shows in the history.
+
+## 4. Member contribution table (complete this)
+
+Fill in only what each member actually did and can explain. Link commits, PRs, or files.
+
+| Member | GitHub account / Git author name | Branch | Work done (verifiable) | Commits / PRs |
+|---|---|---|---|---|
+| ESCOTO, Michael Ray Angelo Atibula | `michaelraescoto03` | `mike` | _none recorded yet_ | _fill in_ |
+| SABADO, Rainier Lloyd Javier | `reign-zu`_ | `rainier` | _fill in_ | `f42dd8d` … `c6ab9cd` if confirmed |
+| SANCHEZ, Princes Dea Flores | `Dea` | `dea` | Registration changes, student-details migration, Blade UI pass (unmerged) | `8b92f65` |
+
+## 5. Suggested remaining work to split (so each member has verifiable commits)
+
+| Task | Files | Suggested branch |
+|---|---|---|
+| Admin user management with activate/deactivate (closes the User Management and three-entity CRUD gaps), with tests | `app/Http/Controllers`, `routes/web.php`, views, `tests/Feature` | `mike` |
+| Merge and reconcile `dea`; responsive review of every page at phone width | `resources/views/**`, `public/css/ez-enroll-ui.css`, `AuthController` | `dea` |
+| Audit logging for subject/term CRUD, remove or document `drop_requests`, final test run and screenshots | `app/Http/Controllers`, `AuditLog`, `docs/` | `rainier` |
+
+These are suggestions; assign them by agreement, and have each person commit their own work.
